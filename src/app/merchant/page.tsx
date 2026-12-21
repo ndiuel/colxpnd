@@ -140,7 +140,7 @@ export default async function MerchantPage() {
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-3">
-        <div className="space-y-5 lg:col-span-2">
+        <div className="min-w-0 space-y-5 lg:col-span-2">
           <Card className="overflow-hidden">
             <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6">
               <div>
@@ -255,7 +255,7 @@ export default async function MerchantPage() {
           )}
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <Card className="p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -272,7 +272,7 @@ export default async function MerchantPage() {
               {webhooks.endpoints.map((ep) => (
                 <div key={ep.id} className="rounded-2xl border border-line bg-surface2 p-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-bold text-ink-soft">{ep.description || ep.url}</span>
+                    <span className="min-w-0 truncate text-xs font-bold text-ink-soft">{ep.description || ep.url}</span>
                     <Pill tone={ep.active ? 'ok' : 'neutral'}>{ep.active ? 'Active' : 'Paused'}</Pill>
                   </div>
                   <div className="mt-1 break-all font-mono text-[11px] leading-snug text-muted">{ep.url}</div>

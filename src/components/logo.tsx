@@ -18,12 +18,12 @@ export function LogoMark({ className = 'h-9 w-9' }: { className?: string }) {
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="group inline-flex items-center gap-2.5" aria-label="COLXPND home">
-      <LogoMark className="h-9 w-9 transition-transform duration-300 group-hover:-rotate-3" />
+    <Link href="/" className="group inline-flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label="COLXPND home">
+      <LogoMark className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:-rotate-3" />
       <span className="flex flex-col leading-none">
-        <span className="text-[1.35rem] font-extrabold tracking-[0.06em] text-ink">COLXPND</span>
+        <span className="whitespace-nowrap text-[1.2rem] font-extrabold tracking-[0.06em] text-ink sm:text-[1.35rem]">COLXPND</span>
         {!compact && (
-          <span className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.22em] text-muted">
+          <span className="mt-0.5 hidden whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.22em] text-muted sm:block">
             Hold More. Do More.
           </span>
         )}

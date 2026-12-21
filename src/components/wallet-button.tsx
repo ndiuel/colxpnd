@@ -42,9 +42,9 @@ export function WalletButton() {
             void connect();
           }}
           disabled={connecting || !ready}
-          className="btn-primary btn-sm"
+          className="btn-primary btn-sm shrink-0 whitespace-nowrap px-3 sm:px-4"
         >
-          {connecting ? <Spinner /> : <Wallet className="h-4 w-4" />}
+          {connecting ? <Spinner /> : <Wallet className="h-4 w-4 shrink-0" />}
           <span>{connecting ? 'Connecting…' : 'Connect wallet'}</span>
         </button>
         {error && (

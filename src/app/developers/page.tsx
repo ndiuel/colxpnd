@@ -158,7 +158,7 @@ export default function DevelopersPage() {
     <div>
       <section className="page-wrap pt-8 sm:pt-12">
         <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
-          <div>
+          <div className="min-w-0">
             <Pill tone="lime" className="mb-4"><Code2 className="h-3.5 w-3.5" /> Developer platform</Pill>
             <h1 className="text-balance text-4xl font-extrabold leading-[0.98] tracking-tight sm:text-6xl">
               Borrowing and checkout as an API.
@@ -176,14 +176,14 @@ export default function DevelopersPage() {
               <Link href="/merchant" className="btn-primary">View merchant dashboard <ArrowRight className="h-4 w-4" /></Link>
               <Link href="/store" className="btn-secondary">Open demo store</Link>
             </div>
-            <div className="mt-5 flex items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 font-mono text-sm text-ink-soft">
+            <div className="mt-5 flex min-w-0 items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 font-mono text-sm text-ink-soft">
               <Terminal className="h-4 w-4 shrink-0 text-brand dark:text-lime" />
-              <span className="truncate">Base URL: {baseUrl}</span>
+              <span className="min-w-0 flex-1 truncate">Base URL: {baseUrl}</span>
               <CopyButton value={baseUrl} />
             </div>
           </div>
 
-          <Card className="p-5 sm:p-6">
+          <Card className="min-w-0 p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <div>
                 <div className="label">Why developers integrate</div>

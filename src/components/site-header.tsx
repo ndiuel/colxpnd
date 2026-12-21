@@ -19,7 +19,7 @@ export function SiteHeader() {
   const pathname = usePathname() || '/';
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/85 backdrop-blur-xl">
-      <div className="page-wrap flex h-16 items-center justify-between gap-3">
+      <div className="page-wrap flex h-16 items-center justify-between gap-2 sm:gap-3">
         <Logo />
         <nav className="hidden items-center gap-1 md:flex">
           {NAV.map((item) => {
@@ -39,20 +39,20 @@ export function SiteHeader() {
             );
           })}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <ThemeToggle />
           <WalletButton />
         </div>
       </div>
       <div className="border-t border-line/60 md:hidden">
-        <nav className="page-wrap scrollbar-none flex gap-1 overflow-x-auto py-2">
+        <nav className="page-wrap scrollbar-none flex gap-0.5 overflow-x-auto py-2 sm:gap-1">
           {NAV.map((item) => {
             const active = item.match(pathname);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-sm font-bold transition ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-bold transition sm:px-3 sm:text-sm ${
                   active ? 'bg-ink text-paper dark:bg-lime dark:text-ink' : 'text-ink-soft'
                 }`}
               >

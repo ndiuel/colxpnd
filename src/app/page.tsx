@@ -71,7 +71,7 @@ function Landing({ onConnect, connecting }: { onConnect: () => void; connecting:
 
           <div className="animate-rise [animation-delay:120ms]">
             <div className="relative mx-auto max-w-md">
-              <div className="hero-grid absolute -inset-6 -z-10 rounded-[2.5rem] opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
+              <div className="hero-grid absolute -inset-4 -z-10 rounded-[2.5rem] opacity-60 sm:-inset-6 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
               <Card className="relative overflow-hidden p-6 sm:p-7">
                 <div className="flex items-center justify-between">
                   <div>

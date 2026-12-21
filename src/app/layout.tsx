@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <WalletProvider>
           <div className="flex min-h-screen flex-col">
             <SiteHeader />
-            <main className="flex-1 pb-20">{children}</main>
+            <main className="flex-1 overflow-x-clip pb-20">{children}</main>
             <SiteFooter />
           </div>
         </WalletProvider>
