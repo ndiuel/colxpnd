@@ -1,0 +1,168 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: 247 245 240;
+  --surface: 255 255 255;
+  --surface-2: 250 249 246;
+  --ink: 16 20 24;
+  --ink-soft: 45 52 58;
+  --line: 226 222 213;
+  --muted: 108 113 117;
+  --brand: 16 61 47;
+  --brand-2: 31 97 76;
+  --lime: 198 240 107;
+  --lime-soft: 236 249 208;
+  --danger: 190 58 46;
+  --warn: 166 106 17;
+  --ok: 27 125 80;
+  --sky: 219 234 254;
+  --radius: 1.5rem;
+}
+
+.dark {
+  --paper: 9 12 14;
+  --surface: 20 24 27;
+  --surface-2: 15 19 22;
+  --ink: 244 243 238;
+  --ink-soft: 214 217 216;
+  --line: 44 51 55;
+  --muted: 154 162 165;
+  --brand: 198 240 107;
+  --brand-2: 164 214 76;
+  --lime: 198 240 107;
+  --lime-soft: 42 58 22;
+  --danger: 244 113 98;
+  --warn: 230 174 76;
+  --ok: 94 207 150;
+  --sky: 30 58 88;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-family: var(--font-dosis), 'Dosis', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background-image:
+    radial-gradient(1100px 560px at 88% -12%, rgb(var(--lime) / 0.18), transparent 62%),
+    radial-gradient(900px 520px at -10% 0%, rgb(var(--brand) / 0.09), transparent 60%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(1000px 520px at 90% -10%, rgb(var(--lime) / 0.08), transparent 60%),
+    radial-gradient(900px 520px at -10% 0%, rgb(var(--brand) / 0.12), transparent 60%);
+}
+
+::selection {
+  background: rgb(var(--lime));
+  color: rgb(16 20 24);
+}
+
+@layer base {
+  h1, h2, h3, h4 {
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .page-wrap {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .card {
+    @apply rounded-3xl border border-line bg-surface shadow-soft;
+  }
+
+  .card-soft {
+    @apply rounded-3xl border border-line bg-surface2;
+  }
+
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-bold leading-none transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+  }
+
+  .btn-primary {
+    @apply btn bg-ink text-paper hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0 dark:bg-lime dark:text-ink;
+  }
+
+  .btn-accent {
+    @apply btn bg-lime text-ink hover:-translate-y-0.5 hover:shadow-lift active:translate-y-0;
+  }
+
+  .btn-secondary {
+    @apply btn border border-line bg-surface text-ink hover:-translate-y-0.5 hover:border-ink/30 hover:shadow-soft active:translate-y-0 dark:hover:border-lime/40;
+  }
+
+  .btn-ghost {
+    @apply btn text-ink/80 hover:bg-ink/5 hover:text-ink dark:hover:bg-white/5;
+  }
+
+  .btn-sm {
+    @apply px-4 py-2 text-sm;
+  }
+
+  .input {
+    @apply w-full rounded-2xl border border-line bg-surface px-4 py-3 text-lg font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-muted/70 focus:border-brand/60 focus:ring-4 focus:ring-brand/10;
+  }
+
+  .label {
+    @apply text-xs font-bold uppercase tracking-[0.14em] text-muted;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-bold uppercase tracking-wide text-muted;
+  }
+
+  .stat-value {
+    @apply text-3xl font-extrabold leading-none tracking-tight tnum sm:text-4xl;
+  }
+
+  .link {
+    @apply font-semibold text-ink underline decoration-line decoration-2 underline-offset-4 transition hover:decoration-brand;
+  }
+
+  .code-block {
+    @apply overflow-x-auto rounded-2xl border border-white/10 bg-[#0d1216] p-5 font-mono text-[13px] leading-relaxed text-[#dbe6df] shadow-soft;
+  }
+
+  .surface-note {
+    @apply rounded-2xl border border-line bg-surface2 px-4 py-3 text-sm font-medium text-muted;
+  }
+
+  .table-row-hover {
+    @apply transition-colors hover:bg-surface2;
+  }
+
+  .hero-grid {
+    background-image: linear-gradient(to right, rgb(var(--line) / 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--line) / 0.55) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .bg-surface2 {
+    background-color: rgb(var(--surface-2));
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}

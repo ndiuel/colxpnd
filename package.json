@@ -1,0 +1,50 @@
+{
+  "name": "colxpnd",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "COLXPND — Hold More. Do More. Borrow USDC against Blend collateral and pay merchants atomically on Stellar.",
+  "scripts": {
+    "dev": "npm run build:sdk && next dev",
+    "build:sdk": "npm --prefix sdk run build",
+    "build": "npm run build:sdk && next build",
+    "start": "node scripts/migrate.mjs && next start",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:studio": "drizzle-kit studio",
+    "seed": "tsx scripts/seed.ts",
+    "test": "vitest run",
+    "test:contracts": "wsl -d Ubuntu-22.04 -- bash /mnt/c/Users/USER/projects/stellar/scripts/test-contracts.sh",
+    "backup": "node scripts/backup.mjs"
+  },
+  "dependencies": {
+    "@blend-capital/blend-sdk": "4.0.0",
+    "@colxpnd/sdk": "file:sdk",
+    "@creit.tech/stellar-wallets-kit": "2.8.0",
+    "@stellar/stellar-sdk": "17.4.0",
+    "better-sqlite3": "^13.2.0",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^0.545.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.19.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "autoprefixer": "^10.4.21",
+    "drizzle-kit": "^0.31.11",
+    "postcss": "^8.5.6",
+    "tailwindcss": "3.4.17",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

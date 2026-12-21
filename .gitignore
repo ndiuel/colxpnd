@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+sdk/node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# local data and secrets
+.env
+.env.local
+.env.*.local
+data/
+*.db
+*.db-shm
+*.db-wal
+backups/
+.secrets/
+
+# build outputs
+sdk/dist/
+contracts/**/target/
+contracts/**/*.wasm
+
+# logs / misc
+*.log
+.DS_Store
+coverage/
+tsconfig.tsbuildinfo
