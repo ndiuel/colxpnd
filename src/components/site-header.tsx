@@ -45,14 +45,14 @@ export function SiteHeader() {
         </div>
       </div>
       <div className="border-t border-line/60 md:hidden">
-        <nav className="page-wrap scrollbar-none flex gap-0.5 overflow-x-auto py-2 sm:gap-1">
+        <nav className="page-wrap scrollbar-none flex gap-0 overflow-x-auto py-2 sm:gap-1">
           {NAV.map((item) => {
             const active = item.match(pathname);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-bold transition sm:px-3 sm:text-sm ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-1.5 py-1.5 text-xs font-bold transition sm:px-3 sm:text-sm ${
                   active ? 'bg-ink text-paper dark:bg-lime dark:text-ink' : 'text-ink-soft'
                 }`}
               >
