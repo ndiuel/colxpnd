@@ -29,3 +29,7 @@ contracts/**/*.wasm
 .DS_Store
 coverage/
 tsconfig.tsbuildinfo
+
+# demo render artifacts (large binaries; SRT + README are tracked)
+demo/*.mp4
+demo/*.jpg

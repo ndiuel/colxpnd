@@ -4,6 +4,10 @@
 **Format:** screen recording with voiceover, 1080p, browser at 100% zoom  
 **Live app:** https://colxpnd-production.up.railway.app
 
+> **Rendered cut:** `demo/COLXPND-demo.mp4` — 2:46, 1080p30, natural US English male narration,
+> with captions in `demo/COLXPND-demo.srt` and a poster in `demo/COLXPND-demo-poster.jpg`.
+> The chapters below match the rendered video.
+
 > Do not show `.env.local`, API keys, secret keys, or seed phrases on screen. The app never asks
 > for a seed phrase; use a fresh testnet wallet for the recording.
 

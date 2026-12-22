@@ -1,0 +1,115 @@
+1
+00:00:03,800 --> 00:00:06,961
+On Stellar, your collateral can do more than sit there.
+
+2
+00:00:07,001 --> 00:00:15,330
+This is COLXPND: borrow USDC against your Blend collateral, and pay a merchant atomically, in a single transaction, from your own wallet.
+
+3
+00:00:15,370 --> 00:00:17,352
+It's live on Stellar testnet today.
+
+4
+00:00:18,156 --> 00:00:20,668
+COLXPND is fully non-custodial.
+
+5
+00:00:20,708 --> 00:00:23,228
+It never sees your seed phrase or private key.
+
+6
+00:00:23,268 --> 00:00:29,674
+Every action is prepared as an unsigned Soroban transaction, and signed in your own wallet through Stellar Wallets Kit.
+
+7
+00:00:29,714 --> 00:00:38,000
+For a new testnet wallet, onboarding takes two clicks: Friendbot funds testnet XLM, and a one-time trustline enables test USDC.
+
+8
+00:00:38,800 --> 00:00:42,072
+Here's the core flow, in the Northstar Supply demo store.
+
+9
+00:00:42,112 --> 00:00:46,053
+I'll add the Meridian Tumbler to my cart, and check out with Pay with COLXPND.
+
+10
+00:00:46,093 --> 00:00:50,514
+COLXPND creates a payment intent, then prepares one atomic transaction.
+
+11
+00:00:50,554 --> 00:00:59,460
+The adapter verifies an attestor-signed order, records the order reference, supplies any extra XLM collateral, and calls the live Blend v2 pool.
+
+12
+00:00:59,500 --> 00:01:03,529
+Borrowed USDC goes directly to the merchant in that same transaction.
+
+13
+00:01:03,569 --> 00:01:05,868
+No USDC ever touches my wallet.
+
+14
+00:01:06,668 --> 00:01:15,810
+The order is marked paid only after COLXPND verifies the adapter's borrow and pay event, and the exact USDC transfer to the merchant, on chain.
+
+15
+00:01:15,850 --> 00:01:24,632
+Here is a real testnet transaction: one ledger, one atomic borrow and payment, with the merchant receiving test USDC, and the signed webhook delivered.
+
+16
+00:01:25,440 --> 00:01:27,756
+The lifecycle doesn't stop at checkout.
+
+17
+00:01:27,796 --> 00:01:32,755
+Quick Borrow supplies eligible collateral and borrows USDC in a single transaction.
+
+18
+00:01:32,795 --> 00:01:38,380
+On the Repay page, you can repay your debt, withdraw collateral, or do both atomically.
+
+19
+00:01:38,420 --> 00:01:44,507
+Every one of these flows has been verified end to end on Stellar testnet with real, wallet-signed transactions.
+
+20
+00:01:45,316 --> 00:01:46,982
+This is the merchant side.
+
+21
+00:01:47,022 --> 00:01:52,766
+The dashboard shows payments, orders, settlement totals, and live on-chain verification.
+
+22
+00:01:52,806 --> 00:02:01,626
+When a payment is confirmed, COLXPND sends a signed payment.paid webhook, using HMAC-SHA256, with a timestamp.
+
+23
+00:02:01,666 --> 00:02:08,208
+The demo receiver verifies the signature, and failed deliveries can be retried from the dashboard, or the API.
+
+24
+00:02:09,008 --> 00:02:24,461
+For developers, everything is exposed as a typed REST API and the official COLXPND SDK: create payment intents with idempotency keys, prepare unsigned transactions, submit and verify them, read live Blend positions, and manage webhooks.
+
+25
+00:02:24,501 --> 00:02:29,975
+The backend adds SSRF-safe webhook delivery, rate limiting, and production secret checks.
+
+26
+00:02:30,015 --> 00:02:34,840
+COLXPND is testnet only, with test USDC, and manual webhook retry.
+
+27
+00:02:34,880 --> 00:02:35,759
+Hold more.
+
+28
+00:02:35,799 --> 00:02:36,666
+Do more.
+
+29
+00:02:36,706 --> 00:02:40,444
+Try it live at COLXPND production dot up dot railway dot app.
