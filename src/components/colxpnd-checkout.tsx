@@ -319,7 +319,7 @@ export function ColxpndCheckout({
       <div className="border-b border-line bg-surface2 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-paper dark:bg-lime dark:text-ink">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-paper dark:bg-lime/15 dark:text-lime">
               <Store className="h-5 w-5" />
             </span>
             <div>
@@ -542,7 +542,7 @@ export function ColxpndCheckout({
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-muted">
                     <span>Leave at 0 if you already have enough collateral supplied in Blend.</span>
                     {collateralTouched && (
-                      <button type="button" onClick={() => setCollateralTouched(false)} className="rounded-full bg-lime/40 px-2 py-0.5 font-bold text-ink">
+                      <button type="button" onClick={() => setCollateralTouched(false)} className="rounded-full bg-lime/40 px-2 py-0.5 font-bold text-ink dark:bg-lime/15 dark:text-lime">
                         Auto-suggest
                       </button>
                     )}

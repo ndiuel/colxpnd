@@ -15,7 +15,7 @@ export function ConnectPrompt({
   return (
     <div className="page-wrap pt-12 sm:pt-16">
       <Card className="mx-auto max-w-xl p-8 text-center sm:p-10">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-lime text-ink">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-lime text-on-accent">
           <Wallet className="h-6 w-6" />
         </div>
         <h1 className="mt-5 text-3xl font-extrabold">{title}</h1>

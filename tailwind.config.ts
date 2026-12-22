@@ -17,13 +17,14 @@ const config: Config = {
         muted: 'rgb(var(--muted) / <alpha-value>)',
         brand: 'rgb(var(--brand) / <alpha-value>)',
         lime: 'rgb(var(--lime) / <alpha-value>)',
+        'on-accent': 'rgb(var(--on-accent) / <alpha-value>)',
         danger: 'rgb(var(--danger) / <alpha-value>)',
         warn: 'rgb(var(--warn) / <alpha-value>)',
         ok: 'rgb(var(--ok) / <alpha-value>)',
       },
       boxShadow: {
-        soft: '0 1px 2px rgb(16 20 24 / 0.04), 0 12px 32px rgb(16 20 24 / 0.06)',
-        lift: '0 2px 4px rgb(16 20 24 / 0.05), 0 22px 48px rgb(16 20 24 / 0.10)',
+        soft: 'var(--shadow-soft)',
+        lift: 'var(--shadow-lift)',
       },
       borderRadius: {
         xl2: '1.25rem',

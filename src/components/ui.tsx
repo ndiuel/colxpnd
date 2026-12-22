@@ -29,7 +29,7 @@ export function Pill({
     warn: 'border-warn/25 bg-warn/10 text-warn',
     danger: 'border-danger/25 bg-danger/10 text-danger',
     brand: 'border-brand/25 bg-brand/10 text-brand dark:text-lime',
-    lime: 'border-lime/50 bg-lime/25 text-ink dark:text-lime',
+    lime: 'border-lime/50 bg-lime/25 text-ink dark:border-lime/30 dark:bg-lime/15 dark:text-lime',
   };
   return <span className={clsx('pill', tones[tone], className)}>{children}</span>;
 }

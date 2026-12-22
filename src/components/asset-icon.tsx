@@ -4,7 +4,7 @@ export function AssetIcon({ symbol, size = 'md' }: { symbol: string; size?: 'sm'
   let bg = 'bg-ink/8 text-ink dark:bg-white/10';
   let glyph = s.slice(0, 2) || '•';
   if (s === 'XLM') {
-    bg = 'bg-ink text-paper dark:bg-lime dark:text-ink';
+    bg = 'bg-ink text-paper dark:bg-lime dark:text-on-accent';
     glyph = '✦';
   } else if (s === 'USDC') {
     bg = 'bg-[#2775CA] text-white';
@@ -16,7 +16,7 @@ export function AssetIcon({ symbol, size = 'md' }: { symbol: string; size?: 'sm'
     bg = 'bg-[#F7931A] text-white';
     glyph = '₿';
   } else if (s === 'BLND') {
-    bg = 'bg-lime text-ink';
+    bg = 'bg-lime text-on-accent';
     glyph = 'B';
   }
   return (

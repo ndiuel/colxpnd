@@ -47,7 +47,7 @@ function Landing({ onConnect, connecting }: { onConnect: () => void; connecting:
               <br />
               <span className="relative inline-block">
                 Do more.
-                <span className="absolute -bottom-1 left-0 -z-10 h-3 w-full rounded-full bg-lime sm:h-4" />
+                <span className="absolute -bottom-1 left-0 -z-10 h-3 w-full rounded-full bg-lime sm:h-4 dark:bg-lime/25" />
               </span>
             </h1>
             <p className="mt-6 max-w-xl text-lg font-medium leading-relaxed text-ink-soft sm:text-xl">
@@ -78,14 +78,14 @@ function Landing({ onConnect, connecting }: { onConnect: () => void; connecting:
                     <div className="label">One atomic transaction</div>
                     <div className="mt-1 text-2xl font-extrabold">Borrow. Pay. Done.</div>
                   </div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-lime text-ink">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-lime text-on-accent">
                     <Zap className="h-5 w-5" />
                   </div>
                 </div>
 
                 <div className="mt-6 space-y-2.5">
                   <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface2 p-3.5">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-paper dark:bg-lime dark:text-ink"><Layers className="h-5 w-5" /></span>
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-paper dark:bg-lime/15 dark:text-lime"><Layers className="h-5 w-5" /></span>
                     <div className="min-w-0 flex-1">
                       <div className="text-base font-extrabold">Your eligible collateral</div>
                       <div className="text-sm font-medium text-muted">XLM, wETH, wBTC or USDC in Blend</div>
@@ -115,7 +115,7 @@ function Landing({ onConnect, connecting }: { onConnect: () => void; connecting:
                     </div>
                   </div>
                 </div>
-                <div className="mt-5 flex items-center gap-2 rounded-2xl bg-ink px-4 py-3 text-sm font-bold text-paper dark:bg-lime dark:text-ink">
+                <div className="mt-5 flex items-center gap-2 rounded-2xl bg-ink px-4 py-3 text-sm font-bold text-paper dark:bg-lime/15 dark:text-lime">
                   <ShieldCheck className="h-4 w-4 shrink-0" />
                   If the payment fails, the borrow reverts. No debt without delivery.
                 </div>
@@ -150,7 +150,7 @@ function Landing({ onConnect, connecting }: { onConnect: () => void; connecting:
             },
           ].map((f) => (
             <Card key={f.title} className="p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lift">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-lime/40 text-ink dark:bg-lime/20 dark:text-lime">{f.icon}</div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-lime/40 text-ink dark:bg-lime/15 dark:text-lime">{f.icon}</div>
               <h3 className="mt-5 text-2xl font-extrabold">{f.title}</h3>
               <p className="mt-2 text-[0.98rem] font-medium leading-relaxed text-muted">{f.body}</p>
             </Card>
@@ -159,26 +159,26 @@ function Landing({ onConnect, connecting }: { onConnect: () => void; connecting:
       </section>
 
       <section className="page-wrap mt-20 sm:mt-24">
-        <div className="overflow-hidden rounded-[2rem] border border-line bg-ink text-paper shadow-lift dark:bg-[#0e1215]">
+        <div className="overflow-hidden rounded-[2rem] border border-line bg-[#101418] text-[#f4f3ee] shadow-lift dark:border-line dark:bg-[#111a19] dark:text-ink">
           <div className="grid gap-8 p-8 sm:p-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
             <div>
-              <div className="text-xs font-bold uppercase tracking-[0.18em] text-lime">Built on real infrastructure</div>
+              <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#a8c76a] dark:text-lime">Built on real infrastructure</div>
               <h2 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">
                 Existing liquidation. Existing oracle. Existing USDC.
               </h2>
-              <p className="mt-4 max-w-xl text-[1.02rem] font-medium leading-relaxed text-paper/70">
+              <p className="mt-4 max-w-xl text-[1.02rem] font-medium leading-relaxed text-[#f4f3ee]/70 dark:text-ink/70">
                 COLXPND is an application layer, not a new lending protocol. It routes every supply, borrow, repay and withdrawal call through Blend v2's own pool contract and uses Blend's risk and oracle configuration.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {['Blend v2 Pool', 'Soroban', 'Stellar Wallets Kit', 'TypeScript SDK', 'Signed Webhooks'].map((tag) => (
-                  <span key={tag} className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm font-bold text-paper/90">{tag}</span>
+                  <span key={tag} className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm font-bold text-[#f4f3ee]/90 dark:text-ink/90">{tag}</span>
                 ))}
               </div>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href="/developers" className="btn-accent">
                   Explore the developer API <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link href="/merchant" className="btn border border-white/20 bg-white/5 text-paper hover:bg-white/10">
+                <Link href="/merchant" className="btn border border-white/20 bg-white/5 text-[#f4f3ee] hover:bg-white/10 dark:text-ink">
                   View merchant dashboard
                 </Link>
               </div>
@@ -191,8 +191,8 @@ function Landing({ onConnect, connecting }: { onConnect: () => void; connecting:
                 { title: 'No backend custody', body: 'Funds move only via user-signed Soroban transactions.' },
               ].map((item) => (
                 <div key={item.title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                  <div className="flex items-center gap-2 text-base font-extrabold"><CheckCircle2 className="h-4 w-4 text-lime" /> {item.title}</div>
-                  <p className="mt-1.5 text-sm font-medium leading-snug text-paper/65">{item.body}</p>
+                  <div className="flex items-center gap-2 text-base font-extrabold"><CheckCircle2 className="h-4 w-4 text-[#a8c76a] dark:text-lime" /> {item.title}</div>
+                  <p className="mt-1.5 text-sm font-medium leading-snug text-[#f4f3ee]/65 dark:text-ink/65">{item.body}</p>
                 </div>
               ))}
             </div>
@@ -324,7 +324,7 @@ function ConnectedDashboard() {
       {needsSetup && (
         <Card className="mt-6 border-lime/60 p-5 sm:p-6">
           <div className="mb-4 flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-lime text-ink"><Sparkles className="h-4 w-4" /></div>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-lime text-on-accent"><Sparkles className="h-4 w-4" /></div>
             <div>
               <div className="text-xl font-extrabold">Finish setting up your testnet wallet</div>
               <div className="text-sm font-medium text-muted">Two quick steps before your first borrow.</div>
@@ -346,7 +346,7 @@ function ConnectedDashboard() {
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="label">Collateral supplied</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-lime/35 text-ink dark:bg-lime/20 dark:text-lime"><Layers className="h-4 w-4" /></span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-lime/35 text-ink dark:bg-lime/15 dark:text-lime"><Layers className="h-4 w-4" /></span>
           </div>
           <div className="stat-value mt-5">{collateralValue}</div>
           <div className="mt-2 text-sm font-semibold text-muted">Borrow limit {formatUsd(t.borrowLimitUsd)}</div>
@@ -616,7 +616,7 @@ function ConnectedDashboard() {
             <div className="label">Quick actions</div>
             <div className="mt-4 space-y-2.5">
               <Link href="/borrow" className="group flex items-center gap-3 rounded-2xl border border-line bg-surface2 p-3.5 transition hover:border-ink/25 hover:shadow-soft">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime text-ink"><Banknote className="h-5 w-5" /></span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime text-on-accent"><Banknote className="h-5 w-5" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-extrabold">Quick Borrow</span>
                   <span className="block text-sm font-medium text-muted">Get USDC in your wallet</span>
@@ -624,7 +624,7 @@ function ConnectedDashboard() {
                 <ArrowUpRight className="h-4 w-4 text-muted transition group-hover:text-ink" />
               </Link>
               <Link href="/store" className="group flex items-center gap-3 rounded-2xl border border-line bg-surface2 p-3.5 transition hover:border-ink/25 hover:shadow-soft">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-paper dark:bg-lime dark:text-ink"><Store className="h-5 w-5" /></span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-paper dark:bg-lime/15 dark:text-lime"><Store className="h-5 w-5" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-extrabold">Pay with COLXPND</span>
                   <span className="block text-sm font-medium text-muted">Shop at the demo merchant</span>

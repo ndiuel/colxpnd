@@ -4,6 +4,7 @@ import './globals.css';
 import { WalletProvider } from '@/components/wallet-provider';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { MobileNavProvider } from '@/components/mobile-nav';
 
 const dosis = Dosis({
   subsets: ['latin'],
@@ -37,13 +38,20 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={dosis.variable} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('colxpnd-theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="font-sans antialiased">
         <WalletProvider>
-          <div className="flex min-h-screen flex-col">
+          <MobileNavProvider>
             <SiteHeader />
-            <main className="flex-1 overflow-x-clip pb-20">{children}</main>
+            <main className="flex-1 overflow-x-clip pb-8 md:pb-12">{children}</main>
             <SiteFooter />
-          </div>
+          </MobileNavProvider>
         </WalletProvider>
       </body>
     </html>

@@ -45,10 +45,11 @@ export function WalletButton() {
           className="btn-primary btn-sm shrink-0 whitespace-nowrap px-3 sm:px-4"
         >
           {connecting ? <Spinner /> : <Wallet className="h-4 w-4 shrink-0" />}
-          <span>{connecting ? 'Connecting…' : 'Connect wallet'}</span>
+          <span className="sm:hidden">{connecting ? 'Connecting…' : 'Connect'}</span>
+          <span className="hidden sm:inline">{connecting ? 'Connecting…' : 'Connect wallet'}</span>
         </button>
         {error && (
-          <div className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl border border-danger/30 bg-surface p-3 text-sm font-semibold text-ink shadow-lift">
+          <div className="absolute -right-11 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-danger/30 bg-surface p-3 text-sm font-semibold text-ink shadow-lift md:right-0">
             <div className="text-danger">Wallet connection failed</div>
             <div className="mt-1 font-medium text-ink-soft">{error}</div>
             <button type="button" className="mt-2 text-xs font-bold uppercase tracking-wide text-muted hover:text-ink" onClick={clearError}>
@@ -74,7 +75,7 @@ export function WalletButton() {
         <ChevronDown className="h-4 w-4 text-muted" />
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-3xl border border-line bg-surface p-4 shadow-lift">
+        <div className="absolute -right-11 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-3xl border border-line bg-surface p-4 shadow-lift md:right-0">
           <div className="label">Connected wallet</div>
           <div className="mt-2 break-all rounded-2xl bg-surface2 p-3 font-mono text-xs leading-relaxed text-ink-soft">
             {address}
