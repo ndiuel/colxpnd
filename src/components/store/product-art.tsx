@@ -28,7 +28,7 @@ export function ProductArt({ product, className = 'aspect-[4/3]' }: { product: S
       <div className={`absolute -bottom-12 -left-8 h-36 w-36 rounded-full opacity-50 blur-2xl ${accent.blob}`} />
       <div className="absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(16,20,24,0.35)_1px,transparent_1px)] [background-size:16px_16px]" />
       {product.badge && (
-        <span className="absolute left-4 top-4 rounded-full bg-white/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-ink shadow-soft backdrop-blur">
+        <span className="absolute left-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-[#101418] shadow-soft backdrop-blur">
           {product.badge}
         </span>
       )}
