@@ -12,7 +12,9 @@ atomically through `Pool::submit(from, spender, to, requests)`.
   (WASM hash `3f24d14c81fed067ba0da4b71553f17dbacc82c06dad15a2653aa01879668609`)
 - Deployed WASM size: 8,810 bytes
 
-> **Testnet only.** Do not deploy to mainnet in this project.
+> **Current deployment: testnet only.** Hosting COLXPND on Stellar mainnet is the eventual goal;
+> a mainnet adapter deployment requires an independent audit and mainnet pool/USDC configuration
+> first.
 
 ---
 

@@ -328,6 +328,11 @@ Railway project
   `app_settings` so the demo receiver can verify HMAC signatures.
 - Railway env validation: `railway.json` sets build/start commands, health check, and
   on-failure restart with bounded retries.
+- **Mainnet goal:** the long-term goal is to host COLXPND on **Stellar mainnet** with real
+  Circle-issued USDC and a production Blend v2 pool. The current topology, configuration, and
+  verification target testnet only. A mainnet launch would require an independent adapter audit,
+  mainnet pool/USDC configuration, managed attestor keys, shared state and rate limiting for
+  multi-instance hosting, a background webhook retry worker, and operational/compliance readiness.
 
 ---
 
@@ -369,7 +374,9 @@ Railway project
   still leaves the service with event data.
 - **Rate limiting** is per-process memory; restarting clears counters, and multiple replicas would
   not share limits (single replica is required).
-- **No mainnet** and no real-value assets are supported by this deployment.
+- **Testnet today, mainnet as the goal.** No mainnet network or real-value assets are supported by
+  this deployment yet; hosting on Stellar mainnet is the intended future milestone once the audit
+  and hardening items above are complete.
 
 ---
 

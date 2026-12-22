@@ -122,14 +122,14 @@ security section. Optional quick cut to the adapter code or architecture doc.
 **Screen:** Back to the landing page or a simple end card with the live URL and repo/docs links.
 
 **Voiceover:**
-> "COLXPND is testnet-only right now — test USDC, one replica, and manual webhook retry are honest
-> current limits. But the core promise is real and live: hold more, do more — borrow against
-> collateral and pay in one atomic, non-custodial transaction. Try it at
-> colxpnd-production.up.railway.app. Thank you."
+> "COLXPND runs on Stellar testnet right now — test USDC, one replica, and manual webhook retry are
+> honest current limits — with the goal of hosting on mainnet next. The core promise is live:
+> hold more, do more — borrow against collateral and pay in one atomic, non-custodial transaction.
+> Try it at colxpnd-production.up.railway.app. Thank you."
 
 **End card:** `COLXPND — Hold More. Do More.`  
 `Live: https://colxpnd-production.up.railway.app`  
-`Docs: /developers · SDK: @colxpnd/sdk · Testnet only`
+`Docs: /developers · SDK: @colxpnd/sdk · Testnet today · Mainnet next`
 
 ## Backup shots if live testnet is slow
 

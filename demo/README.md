@@ -7,7 +7,8 @@
 
 The video was recorded from the live deployment at
 [colxpnd-production.up.railway.app](https://colxpnd-production.up.railway.app) on Stellar testnet.
-All amounts are test USDC and test XLM; no real funds are involved.
+All amounts are test USDC and test XLM; no real funds are involved. The goal is to eventually host
+COLXPND on Stellar mainnet with real USDC and a production Blend v2 pool.
 
 ## Chapters
 

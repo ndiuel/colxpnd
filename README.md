@@ -19,8 +19,9 @@ COLXPND never holds user funds and never stores private keys or seed phrases. Ev
 action is prepared as an unsigned Soroban transaction by the backend and signed by the user's own
 wallet through Stellar Wallets Kit.
 
-> **Testnet only.** The deployed contracts and demo store use Stellar testnet and Blend test USDC.
-> Nothing in this repository is deployed to mainnet.
+> **Testnet today, mainnet next.** The deployed contracts and demo store currently run on Stellar
+> testnet with Blend test USDC. The goal is to eventually host COLXPND on **Stellar mainnet** with
+> real USDC and a production Blend v2 pool; nothing in this repository is deployed to mainnet yet.
 
 ## Live testnet deployment (Railway)
 
@@ -33,6 +34,21 @@ wallet through Stellar Wallets Kit.
 Railway runs one replica with a persistent volume mounted at `/data` and
 `SQLITE_PATH=/data/colxpnd.db`. Migrations run on start and the idempotent seed has been run, so
 the demo merchant (`mer_demo`) and its HTTPS webhook endpoint are already provisioned.
+
+## Roadmap: mainnet goal
+
+COLXPND is intentionally deployed on Stellar testnet today so every flow can be demonstrated with
+free test assets. The goal is to eventually host COLXPND on **Stellar mainnet** — settling in
+Circle-issued USDC against a production Blend v2 pool — after the remaining hardening work:
+
+- independent audit of the `ColxpndAdapter` contract and a mainnet deployment rehearsal
+- mainnet Blend v2 pool/oracle configuration and mainnet USDC SAC wiring
+- managed attestor key (HSM or multisig) with rotation, monitoring, and alerting
+- shared database and rate limiter, plus a background webhook retry worker for multi-instance hosting
+- operational monitoring, incident response, and legal/compliance review for real-value flows
+
+Mainnet is a future milestone, not a current capability: this codebase and deployment support
+testnet only until those steps are completed.
 
 ## Judge quickstart (5 minutes)
 
@@ -389,7 +405,9 @@ secret. Rotating the attestor requires `set_attestor` on the adapter (admin) and
 
 ## Scope, limitations, and honest notes
 
-- **Testnet only.** Mainnet deployment is deliberately out of scope.
+- **Testnet only today; mainnet is the eventual goal.** This deployment supports Stellar testnet
+  only. Hosting on Stellar mainnet is the planned next milestone and requires the audit,
+  configuration, infrastructure, and compliance work listed in [Roadmap: mainnet goal](#roadmap-mainnet-goal).
 - **USDC** is Blend's testnet USDC asset (issuer `GATAL...`), not Circle-issued mainnet USDC.
 - **Blend v2** handles lending, interest, oracle pricing, liquidations, and pool liquidity. COLXPND
   never reimplements these; if the pool is paused, oracle prices are stale, liquidity is
