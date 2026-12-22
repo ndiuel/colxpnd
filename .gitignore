@@ -24,6 +24,7 @@ contracts/**/target/
 contracts/**/*.wasm
 
 # logs / misc
+.openchamber/
 *.log
 .DS_Store
 coverage/

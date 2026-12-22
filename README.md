@@ -451,6 +451,10 @@ Verified in this workspace:
   repay tx `0065156a…` (ledger 6369668), withdraw tx `55c1adc9…` (ledger 6369670), and atomic
   repay + withdraw tx `78326b7a…` (ledger 6369671). Debt/collateral deltas were verified within
   Blend interest accrual, and all three appear as `success` in wallet transaction history.
+- Responsive UI pass on the live deployment: header, mobile nav, landing, store, borrow, repay,
+  merchant dashboard, and developer docs checked at 390 px mobile and 1440 px desktop in light and
+  dark themes; hero bleed, mobile header wrapping, and grid overflow on the developers/merchant
+  pages were fixed and redeployed.
 
 See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the full security model and [`contracts/README.md`](./contracts/README.md) for contract details.
 
