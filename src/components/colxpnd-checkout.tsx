@@ -48,16 +48,26 @@ function sanitizeAmount(value: string): string {
   return `${parts[0]}.${parts.slice(1).join('').slice(0, 7)}`;
 }
 
+export interface CheckoutApiTraceEvent {
+  method: 'GET' | 'POST';
+  path: string;
+  label: string;
+  ok: boolean;
+  detail?: string;
+}
+
 export function ColxpndCheckout({
   paymentId,
   method,
   onPaid,
   onCancel,
+  onTrace,
 }: {
   paymentId: string;
   method: 'colxpnd' | 'usdc';
   onPaid?: (payment: PaymentIntent, tx?: TransactionResult) => void;
   onCancel?: () => void;
+  onTrace?: (event: CheckoutApiTraceEvent) => void;
 }) {
   const { address, connecting, connect, signTransaction } = useWallet();
   const [payment, setPayment] = useState<PaymentIntent | null>(null);
@@ -78,6 +88,8 @@ export function ColxpndCheckout({
   const paidNotified = useRef(false);
   const onPaidRef = useRef(onPaid);
   onPaidRef.current = onPaid;
+  const onTraceRef = useRef(onTrace);
+  onTraceRef.current = onTrace;
 
   // Reset when the payment intent changes.
   useEffect(() => {
@@ -99,8 +111,22 @@ export function ColxpndCheckout({
     try {
       const fresh = await colxpnd.checkout.getPayment(paymentId);
       setPayment(fresh);
+      onTraceRef.current?.({
+        method: 'GET',
+        path: `/api/v1/payments/${paymentId}/status`,
+        label: 'Load payment status',
+        ok: true,
+        detail: `status=${fresh.status} · ${fresh.amount} USDC`,
+      });
     } catch (err) {
       setPaymentError(getErrorMessage(err));
+      onTraceRef.current?.({
+        method: 'GET',
+        path: `/api/v1/payments/${paymentId}/status`,
+        label: 'Load payment status',
+        ok: false,
+        detail: getErrorMessage(err),
+      });
     } finally {
       setPaymentLoading(false);
     }
@@ -217,11 +243,25 @@ export function ColxpndCheckout({
         if (!cancelled) {
           setPrepared(fresh);
           if (fresh.payment.status !== 'pending') setPayment(fresh.payment);
+          onTraceRef.current?.({
+            method: 'POST',
+            path: `/api/v1/payments/${paymentId}/prepare`,
+            label: 'Prepare unsigned transaction',
+            ok: true,
+            detail: `${method === 'colxpnd' ? 'Borrow & Pay' : 'USDC transfer'} · simulated on Stellar · returns XDR`,
+          });
         }
       } catch (err) {
         if (!cancelled) {
           setPrepared(null);
           setPrepError(getErrorMessage(err));
+          onTraceRef.current?.({
+            method: 'POST',
+            path: `/api/v1/payments/${paymentId}/prepare`,
+            label: 'Prepare unsigned transaction',
+            ok: false,
+            detail: getErrorMessage(err),
+          });
         }
       } finally {
         if (!cancelled) setPrepLoading(false);
@@ -262,6 +302,13 @@ export function ColxpndCheckout({
         signTransaction,
         onHash: () => setStep('confirming'),
       });
+      onTraceRef.current?.({
+        method: 'POST',
+        path: '/api/v1/transactions',
+        label: 'Submit signed transaction',
+        ok: tx.transaction.status === 'success',
+        detail: `tx ${tx.transaction.hash.slice(0, 10)}…`,
+      });
       if (tx.transaction.status !== 'success') {
         setStep('idle');
         setFlowError(tx.transaction.error || 'The transaction failed on Stellar. No payment was recorded.');
@@ -271,6 +318,13 @@ export function ColxpndCheckout({
         setPayment(tx.payment);
         setResult(tx);
         setStep('done');
+        onTraceRef.current?.({
+          method: 'GET',
+          path: `/api/v1/transactions/${tx.transaction.hash.slice(0, 10)}…`,
+          label: 'Verify adapter + USDC events',
+          ok: true,
+          detail: 'payment marked paid · signed webhook queued',
+        });
         await loadPositions();
         if (!paidNotified.current) {
           paidNotified.current = true;

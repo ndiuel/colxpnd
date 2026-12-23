@@ -60,8 +60,9 @@ const payment = await colxpnd.payments.create(
   { idempotencyKey: "ORDER-1001" },
 );
 
-// Return payment.id to your checkout page (never return the API key).
-console.log(payment.id, payment.status, payment.expiresAt);`;
+// Return payment.id to your checkout page, or send the hosted pay link
+// directly — no checkout UI to build. Never expose your API key.
+console.log(payment.id, payment.status, payment.checkoutUrl, payment.expiresAt);`;
 
 const QUICKSTART_BROWSER = `import { Colxpnd } from "@colxpnd/sdk";
 import { StellarWalletsKit } from "@creit.tech/stellar-wallets-kit";
@@ -125,13 +126,15 @@ const ENDPOINTS: Array<[string, string, string, string]> = [
   ['POST', '/api/v1/quotes', 'Public', 'Estimate collateral, health factor and borrowing APR from live Blend state. Persists a 2-minute quote.'],
   ['POST', '/api/v1/borrow/prepare', 'Public', 'Re-validate a quote, simulate and return an unsigned Quick Borrow Soroban transaction.'],
   ['GET', '/api/v1/positions?wallet=G...', 'Public', 'Live collateral, debt, health factor, balances, supported reserves and recent transactions.'],
-  ['POST', '/api/v1/repay/prepare', 'Public', 'Prepare full or partial repayment, optionally with collateral withdrawal, in one transaction.'],
+  ['POST', '/api/v1/repay/quote', 'Public', 'Preview principal vs accrued interest, remaining debt, post-repay health factor and the collateral amount withdrawable after a full or partial repayment.'],
+  ['POST', '/api/v1/repay/prepare', 'Public', 'Prepare full or partial repayment, optionally with collateral withdrawal capped by post-repay health, in one transaction.'],
   ['POST', '/api/v1/withdraw/prepare', 'Public', 'Prepare a collateral-only withdrawal transaction.'],
-  ['POST', '/api/v1/payments', 'Merchant key + Idempotency-Key', 'Create a payment intent bound to order ref, amount, currency, expiry and optional customer wallet.'],
+  ['POST', '/api/v1/payments', 'Merchant key + Idempotency-Key', 'Create a payment intent bound to order ref, amount, currency, expiry and optional customer wallet. Response includes a hosted checkoutUrl.'],
   ['GET', '/api/v1/payments', 'Merchant key', 'List this merchant’s payment intents.'],
   ['GET', '/api/v1/payments/:id', 'Merchant key', 'Retrieve one payment intent with ownership check.'],
   ['POST', '/api/v1/payments/:id/prepare', 'Public (intent id)', 'Prepare an unsigned atomic borrow-and-pay or USDC transfer transaction for checkout.'],
   ['GET', '/api/v1/payments/:id/status', 'Public (intent id)', 'Sanitized payment status for the checkout widget.'],
+  ['GET', '/pay/:paymentId', 'Public', 'Hosted payment link generated from a payment intent (payment.checkoutUrl). Customers pay with COLXPND or USDC with no merchant UI code.'],
   ['POST', '/api/v1/transactions', 'Public', 'Submit a signed XDR, verify adapter events + USDC transfer, update payment status, trigger webhooks.'],
   ['GET', '/api/v1/transactions/:hash', 'Public', 'Refresh and verify a transaction from Stellar RPC.'],
   ['GET', '/api/v1/transactions?wallet=G...', 'Public', 'Recorded COLXPND transaction history for a wallet.'],
@@ -227,7 +230,13 @@ export default function DevelopersPage() {
           </div>
         </div>
         <div className="mt-4 surface-note leading-relaxed">
-          The demo store checkout (<code className="font-mono text-xs">/store/checkout</code>) renders the same reusable <code className="font-mono text-xs">ColxpndCheckout</code> widget (<code className="font-mono text-xs">src/components/colxpnd-checkout.tsx</code>) and talks to the same public API using <code className="font-mono text-xs">@colxpnd/sdk</code>. An external merchant needs to add the SDK, host the widget or build their own UI, and keep their API key server-side.
+          <span className="font-extrabold text-ink">Hosted payment links.</span> Every <code className="font-mono text-xs">POST /api/v1/payments</code> response includes <code className="font-mono text-xs">checkoutUrl</code> (for example <code className="font-mono text-xs">{baseUrl}/pay/pi_…</code>). Share that link and the customer gets a complete public checkout page with no merchant integration code; the page only needs the unguessable payment intent id.
+        </div>
+        <div className="mt-3 surface-note leading-relaxed">
+          The demo store checkout (<code className="font-mono text-xs">/store/checkout</code>) renders the same reusable <code className="font-mono text-xs">ColxpndCheckout</code> widget (<code className="font-mono text-xs">src/components/colxpnd-checkout.tsx</code>) and talks to the same public API using <code className="font-mono text-xs">@colxpnd/sdk</code>. Its live API usage panel shows each real request: server-side intent creation, public prepare, signed submission and on-chain verification. An external merchant needs to add the SDK, host the widget, use the hosted link, or build their own UI, and keep their API key server-side.
+        </div>
+        <div className="mt-3 surface-note leading-relaxed">
+          <span className="font-extrabold text-ink">Repayment previews.</span> <code className="font-mono text-xs">POST /api/v1/repay/quote</code> and <code className="font-mono text-xs">/repay/prepare</code> return a <code className="font-mono text-xs">summary</code> with principal and accrued interest before and applied to the repayment, remaining debt, health factor before/after, and <code className="font-mono text-xs">withdrawable[]</code> — the maximum collateral per asset that keeps the remaining debt above the 1.01 health threshold after that repayment. Partial repayments never unlock the full collateral backing the remaining debt.
         </div>
       </section>
 
@@ -248,7 +257,7 @@ export default function DevelopersPage() {
               <div className="mt-2 text-xs font-semibold text-muted">The package lives at <code className="font-mono">sdk/</code> in this repository and builds to <code className="font-mono">@colxpnd/sdk</code>.</div>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2 text-sm font-semibold">
-              {['borrowing.quote', 'borrowing.prepare', 'payments.create', 'payments.get', 'checkout.prepare', 'checkout.getPayment', 'positions.get', 'repayment.prepare', 'withdraw.prepare', 'transactions.submit', 'transactions.verify', 'webhooks.create'].map((m) => (
+              {['borrowing.quote', 'borrowing.prepare', 'payments.create', 'payments.get', 'checkout.prepare', 'checkout.getPayment', 'positions.get', 'repayment.quote', 'repayment.prepare', 'withdraw.prepare', 'transactions.submit', 'transactions.verify', 'webhooks.create'].map((m) => (
                 <div key={m} className="rounded-xl border border-line bg-surface px-3 py-2 font-mono text-xs text-ink-soft">{m}</div>
               ))}
             </div>

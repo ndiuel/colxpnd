@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowRight,
+  Braces,
   CircleDollarSign,
   CheckCircle2,
   ExternalLink,
@@ -18,7 +19,8 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/components/store/cart-provider';
 import { Card, EmptyState, Spinner } from '@/components/ui';
-import { ColxpndCheckout } from '@/components/colxpnd-checkout';
+import { ColxpndCheckout, type CheckoutApiTraceEvent } from '@/components/colxpnd-checkout';
+import { CopyButton } from '@/components/copy-button';
 import { getErrorMessage } from '@/lib/sdk-client';
 import { formatUsd } from '@/lib/amount';
 import type { PaymentIntent } from '@colxpnd/sdk';
@@ -36,8 +38,14 @@ interface CheckoutSession {
   };
   paymentId: string;
   method: 'colxpnd' | 'usdc';
+  checkoutUrl?: string;
   customerName?: string;
   customerEmail?: string;
+}
+
+interface TraceEntry extends CheckoutApiTraceEvent {
+  id: number;
+  at: string;
 }
 
 export default function CheckoutPage() {
@@ -50,8 +58,26 @@ export default function CheckoutPage() {
   const [createError, setCreateError] = useState<string | null>(null);
   const [session, setSession] = useState<CheckoutSession | null>(null);
   const [paid, setPaid] = useState(false);
+  const [apiEvents, setApiEvents] = useState<TraceEntry[]>([]);
+  const traceId = useRef(0);
   const redirectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hydrated = useRef(false);
+
+  const addTrace = useCallback((event: CheckoutApiTraceEvent) => {
+    setApiEvents((prev) => {
+      const last = prev[prev.length - 1];
+      if (last && last.method === event.method && last.path === event.path && last.detail === event.detail && last.ok === event.ok) {
+        return prev;
+      }
+      traceId.current += 1;
+      const next: TraceEntry = {
+        ...event,
+        id: traceId.current,
+        at: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      };
+      return [...prev, next].slice(-10);
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -102,12 +128,27 @@ export default function CheckoutPage() {
         order: json.order,
         paymentId: json.payment.id,
         method,
+        checkoutUrl: json.payment.checkoutUrl ?? `${window.location.origin}/pay/${json.payment.id}`,
         customerName: customerName.trim() || undefined,
         customerEmail: customerEmail.trim() || undefined,
       };
       persistSession(next);
+      addTrace({
+        method: 'POST',
+        path: '/api/v1/payments',
+        label: 'Create payment intent (server-side SDK)',
+        ok: true,
+        detail: `201 Created · ${json.payment.id} · checkoutUrl ${next.checkoutUrl}`,
+      });
     } catch (err) {
       setCreateError(getErrorMessage(err));
+      addTrace({
+        method: 'POST',
+        path: '/api/v1/payments',
+        label: 'Create payment intent (server-side SDK)',
+        ok: false,
+        detail: getErrorMessage(err),
+      });
     } finally {
       setCreating(false);
     }
@@ -201,7 +242,13 @@ export default function CheckoutPage() {
                 <p className="mt-3 text-xs font-semibold text-muted">Redirecting to your receipt…</p>
               </Card>
             ) : (
-              <ColxpndCheckout paymentId={session.paymentId} method={method} onPaid={handlePaid} onCancel={cancelSession} />
+              <ColxpndCheckout
+                paymentId={session.paymentId}
+                method={method}
+                onPaid={handlePaid}
+                onCancel={cancelSession}
+                onTrace={addTrace}
+              />
             )
           ) : (
             <>
@@ -294,7 +341,8 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        <Card className="p-5 sm:p-6 lg:sticky lg:top-24">
+        <div className="space-y-5 lg:sticky lg:top-24">
+        <Card className="p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
               <div className="label">Order summary</div>
@@ -337,7 +385,63 @@ export default function CheckoutPage() {
               Paying with <span className="font-extrabold text-ink">{method === 'colxpnd' ? 'COLXPND' : 'USDC'}</span>. Complete the payment panel to settle order {session.order.orderRef}.
             </div>
           )}
+          {session?.checkoutUrl && (
+            <div className="mt-3 rounded-2xl border border-line bg-surface2 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold uppercase tracking-wide text-muted">Hosted pay link</span>
+                <CopyButton value={session.checkoutUrl} label="Copy link" />
+              </div>
+              <Link
+                href={`/pay/${encodeURIComponent(session.paymentId)}`}
+                className="mt-1.5 inline-flex items-center gap-1.5 break-all font-mono text-[11px] font-semibold text-ink-soft underline decoration-line underline-offset-4 hover:text-ink"
+              >
+                /pay/{session.paymentId} <ExternalLink className="h-3 w-3 shrink-0" />
+              </Link>
+            </div>
+          )}
         </Card>
+
+        <Card className="p-5 sm:p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="label">Live API usage</div>
+              <h2 className="mt-1 text-xl font-extrabold">Powered by the COLXPND API</h2>
+            </div>
+            <Braces className="h-5 w-5 text-brand dark:text-lime" />
+          </div>
+          <p className="mt-2 text-sm font-medium leading-relaxed text-muted">
+            The demo store is a real merchant integration. Its server creates intents with <code className="font-mono text-xs">@colxpnd/sdk</code> and a server-side API key; your browser only uses the public payment intent id.
+          </p>
+          <div className="mt-4 space-y-2">
+            {apiEvents.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-line bg-surface2 p-3 text-xs font-semibold text-muted">
+                Start checkout to watch live API calls: create intent, prepare unsigned transaction, submit signed XDR, verify on-chain events.
+              </div>
+            )}
+            {apiEvents.map((event) => (
+              <div key={event.id} className="rounded-2xl border border-line bg-surface2 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 font-mono text-[11px] font-extrabold text-ink">
+                    <span className="rounded bg-ink px-1.5 py-0.5 text-[10px] text-lime dark:bg-lime dark:text-ink">{event.method}</span>
+                    <span className="break-all">{event.path}</span>
+                  </span>
+                  <span className={`text-[10px] font-extrabold uppercase tracking-wide ${event.ok ? 'text-ok' : 'text-danger'}`}>
+                    {event.ok ? 'OK' : 'Error'}
+                  </span>
+                </div>
+                <div className="mt-1 text-xs font-bold text-ink-soft">{event.label}</div>
+                {event.detail && <div className="mt-0.5 break-words text-[11px] font-medium leading-snug text-muted">{event.detail}</div>}
+                <div className="mt-1 text-[10px] font-semibold text-muted">{event.at}</div>
+              </div>
+            ))}
+          </div>
+          {session && (
+            <div className="mt-4 rounded-2xl border border-line bg-surface2 p-3 text-xs font-semibold leading-relaxed text-muted">
+              <span className="font-extrabold text-ink">Server-side request:</span> <code className="font-mono text-[11px]">POST /api/v1/payments</code> with <code className="font-mono text-[11px]">Authorization: Bearer ••••••</code> and <code className="font-mono text-[11px]">Idempotency-Key: store-order-{session.order.orderRef}</code>. Response includes <code className="font-mono text-[11px]">checkoutUrl</code>.
+            </div>
+          )}
+        </Card>
+        </div>
       </div>
     </div>
   );

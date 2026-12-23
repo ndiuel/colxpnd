@@ -18,6 +18,7 @@ import {
 import { getMerchantDashboard } from '@/lib/services/dashboard';
 import { getDemoMerchant } from '@/lib/services/merchants';
 import { Card, EmptyState, Pill, StatusBadge } from '@/components/ui';
+import { CopyButton } from '@/components/copy-button';
 import { formatSmartAmount, formatUsd, shortAddress } from '@/lib/amount';
 
 export const dynamic = 'force-dynamic';
@@ -161,7 +162,7 @@ export default async function MerchantPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[920px] text-left">
+                <table className="w-full min-w-[1080px] text-left">
                   <thead>
                     <tr className="border-b border-line text-xs font-bold uppercase tracking-wider text-muted">
                       <th className="px-6 py-3">Order reference</th>
@@ -169,6 +170,7 @@ export default async function MerchantPage() {
                       <th className="px-4 py-3 text-right">Amount</th>
                       <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3">On-chain verification</th>
+                      <th className="px-4 py-3">Hosted pay link</th>
                       <th className="px-6 py-3 text-right">Transaction</th>
                     </tr>
                   </thead>
@@ -203,6 +205,17 @@ export default async function MerchantPage() {
                           )}
                           {!p.txHash && p.status === 'paid' && <Pill tone="ok">Verified at settlement</Pill>}
                           {!p.txHash && p.status !== 'paid' && <span className="text-xs font-semibold text-muted">—</span>}
+                        </td>
+                        <td className="px-4 py-4">
+                          <div className="flex flex-col items-start gap-1.5">
+                            <Link
+                              href={`/pay/${encodeURIComponent(p.id)}`}
+                              className="inline-flex items-center gap-1 font-mono text-xs font-bold text-ink-soft underline decoration-line underline-offset-4 hover:text-ink"
+                            >
+                              /pay/{p.id.slice(0, 10)}… <ArrowUpRight className="h-3.5 w-3.5" />
+                            </Link>
+                            <CopyButton value={p.checkoutUrl} label="Copy URL" />
+                          </div>
                         </td>
                         <td className="px-6 py-4 text-right">
                           {p.txHash ? (

@@ -22,6 +22,12 @@ export const repayPrepareSchema = z.object({
   withdrawAmount: z.string().or(z.number()).transform(String).optional(),
 });
 
+export const repayQuoteSchema = z.object({
+  wallet: walletSchema,
+  amount: z.string().or(z.number()).transform(String).optional(),
+  repayFull: z.boolean().optional().default(false),
+});
+
 export const withdrawPrepareSchema = z.object({
   wallet: walletSchema,
   asset: z.string().regex(/^C[A-Z2-7]{55}$/),

@@ -11,9 +11,9 @@ so a user can:
 2. **Borrow & Pay** — borrow USDC and send it directly from the Blend pool to a registered merchant
    in one atomic transaction, verified on-chain before an order is marked paid.
 3. **Checkout** — pay a merchant with borrowed USDC or with USDC already in the wallet.
-4. **Repay / Withdraw** — repay USDC debt, withdraw collateral, or do both atomically.
-5. **Merchant tools** — payment intents, signed webhooks, deliveries, retry, and a dashboard.
-6. **Developer surface** — public REST API, `@colxpnd/sdk`, docs, and a reusable checkout widget.
+4. **Repay / Withdraw** — repay & withdraw in one atomic transaction (default), with principal vs accrued interest displayed and withdrawable collateral recalculated from the post-repayment debt and health threshold.
+5. **Merchant tools** — payment intents with hosted payment links (`/pay/:paymentId`), signed webhooks, deliveries, retry, and a dashboard.
+6. **Developer surface** — public REST API, `@colxpnd/sdk`, docs, a reusable checkout widget, and live API usage shown in the demo store checkout.
 
 COLXPND never holds user funds and never stores private keys or seed phrases. Every state-changing
 action is prepared as an unsigned Soroban transaction by the backend and signed by the user's own
@@ -68,12 +68,16 @@ phrase or private key; it prepares unsigned transactions and your wallet signs t
    the receipt and the Stellar Expert link. The order is marked paid only after COLXPND verifies
    the adapter `borrow_pay` event and the merchant's USDC transfer in the same successful
    transaction.
+   The checkout page also shows the live API trace (intent creation, prepare, submit, on-chain
+   verification) and the hosted payment link returned by the API (`checkoutUrl` → `/pay/:paymentId`).
 3. **Quick Borrow.** Open **Borrow**, enter a USDC amount, review the quote and health factor, and
    confirm in your wallet. Borrowed USDC arrives in your wallet.
-4. **Repay / Withdraw.** Open **Repay** to repay USDC, withdraw collateral, or do both atomically.
-5. **Merchant view.** Open **Merchant** to see the demo merchant's payments, orders, explorer
-   hashes, and HMAC-signed webhook deliveries (`payment.paid` → demo receiver HTTP 200). Visit
-   `/developers` for the REST API and `@colxpnd/sdk`.
+4. **Repay / Withdraw.** Open **Repay** for the default **Repay & withdraw** flow (atomic), or choose
+   repay-only or withdraw-only. The preview shows principal vs accrued interest, remaining debt,
+   health factor, and the maximum collateral you can withdraw after a full or partial repayment.
+5. **Merchant view.** Open **Merchant** to see the demo merchant's payments, orders, hosted pay
+   links, explorer hashes, and HMAC-signed webhook deliveries (`payment.paid` → demo receiver
+   HTTP 200). Visit `/developers` for the REST API and `@colxpnd/sdk`.
 
 Presenting or recording a demo? [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md) has a 2:45–3:15 demo video
 script, shot list, and backup transaction proofs.

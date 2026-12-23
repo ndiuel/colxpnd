@@ -106,6 +106,8 @@ export interface PaymentIntent {
   expiresAt: string;
   createdAt: string;
   expiresAtMs: number;
+  /** Hosted payment page URL for this intent (open in a browser, no integration needed). */
+  checkoutUrl: string;
 }
 
 export interface CreatePaymentInput {
@@ -288,24 +290,71 @@ export interface TransactionResult {
   payment?: PaymentIntent;
 }
 
+export interface RepayInterestBreakdown {
+  principalRaw: string;
+  principal: string;
+  accruedInterestRaw: string;
+  accruedInterest: string;
+  repayPrincipalRaw: string;
+  repayPrincipal: string;
+  repayInterestRaw: string;
+  repayInterest: string;
+  totalRepayRaw: string;
+  totalRepay: string;
+  remainingPrincipalRaw: string;
+  remainingPrincipal: string;
+  remainingAccruedInterestRaw: string;
+  remainingAccruedInterest: string;
+  borrowApr: number;
+  source: 'recorded_activity' | 'current_debt';
+}
+
+export interface WithdrawableAsset {
+  assetId: string;
+  symbol: string;
+  decimals: number;
+  priceUsd: number;
+  collateralFactor: number;
+  suppliedRaw: string;
+  supplied: string;
+  withdrawableRaw: string;
+  withdrawable: string;
+  withdrawableValueUsd: number;
+}
+
+export interface RepaySummary {
+  wallet: string;
+  repayAmount: string;
+  repayAmountRaw: string;
+  repayFull: boolean;
+  debtBeforeRaw: string;
+  debtBefore: string;
+  debtAfterRaw: string;
+  debtAfter: string;
+  principalBeforeRaw: string;
+  principalBefore: string;
+  accruedInterestBeforeRaw: string;
+  accruedInterestBefore: string;
+  healthFactorBefore: number | null;
+  healthFactorAfter: number | null;
+  interest: RepayInterestBreakdown;
+  withdrawable: WithdrawableAsset[];
+  withdrawAsset: string | null;
+  withdrawAssetSymbol: string | null;
+  withdrawAmount: string | null;
+  withdrawAmountRaw: string | null;
+}
+
+export interface RepayQuote {
+  summary: RepaySummary;
+  warnings: string[];
+}
+
 export interface PreparedRepay {
   xdr: string;
   hash: string;
   networkPassphrase: string;
-  summary: {
-    wallet: string;
-    repayAmount: string;
-    repayAmountRaw: string;
-    repayFull: boolean;
-    debtBeforeRaw: string;
-    debtBefore: string;
-    debtAfterRaw: string;
-    debtAfter: string;
-    withdrawAsset: string | null;
-    withdrawAssetSymbol: string | null;
-    withdrawAmount: string | null;
-    withdrawAmountRaw: string | null;
-  };
+  summary: RepaySummary;
 }
 
 export interface PreparedWithdraw {
@@ -438,6 +487,8 @@ export class Colxpnd {
   };
 
   readonly repayment = {
+    quote: (input: { wallet: string; amount?: string | number; repayFull?: boolean }): Promise<RepayQuote> =>
+      this.request<RepayQuote>('POST', '/api/v1/repay/quote', input),
     prepare: (input: {
       wallet: string;
       amount?: string | number;

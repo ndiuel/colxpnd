@@ -41,6 +41,8 @@ export interface PublicPaymentIntent {
   expiresAt: string;
   createdAt: string;
   expiresAtMs: number;
+  /** Hosted checkout link customers can open without any integration code. */
+  checkoutUrl: string;
 }
 
 export function expireStaleIntents(): void {
@@ -50,6 +52,11 @@ export function expireStaleIntents(): void {
     .set({ status: 'expired', updatedAt: now })
     .where(and(eq(paymentIntents.status, 'pending'), lt(paymentIntents.expiresAt, now)))
     .run();
+}
+
+export function paymentCheckoutUrl(paymentId: string): string {
+  const base = getConfig().appUrl.replace(/\/+$/, '');
+  return `${base}/pay/${encodeURIComponent(paymentId)}`;
 }
 
 export function publicPaymentIntent(intent: PaymentIntent, merchant: Merchant): PublicPaymentIntent {
@@ -68,6 +75,7 @@ export function publicPaymentIntent(intent: PaymentIntent, merchant: Merchant): 
     expiresAt: new Date(intent.expiresAt).toISOString(),
     createdAt: new Date(intent.createdAt).toISOString(),
     expiresAtMs: intent.expiresAt,
+    checkoutUrl: paymentCheckoutUrl(intent.id),
   };
 }
 

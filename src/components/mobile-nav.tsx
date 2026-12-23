@@ -53,7 +53,7 @@ function useMobileNav() {
 export function MobileNavProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
-  const hideBottomNav = pathname.startsWith('/store/checkout');
+  const hideBottomNav = pathname.startsWith('/store/checkout') || pathname.startsWith('/pay/');
 
   const openMenu = useCallback(() => setOpen(true), []);
   const closeMenu = useCallback(() => setOpen(false), []);

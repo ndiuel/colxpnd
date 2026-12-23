@@ -44,6 +44,7 @@ export interface MerchantPaymentRow {
   chainStatus: string | null;
   chainLedger: number | null;
   chainVerified: boolean | null;
+  checkoutUrl: string;
 }
 
 export async function getMerchantDashboard(merchantId: string) {
@@ -119,6 +120,7 @@ export async function getMerchantDashboard(merchantId: string) {
             ? chain.status === 'FAILED'
             : null
         : null,
+      checkoutUrl: publicIntent.checkoutUrl,
     };
   });
 

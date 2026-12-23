@@ -47,7 +47,9 @@ const payment = await colxpnd.payments.create({
   orderId: "ORDER-1001",
   description: "Northstar Supply Co. order",
 });
-// Return payment.id to your checkout page (never return your API key).
+// Return payment.id to your checkout page, or send payment.checkoutUrl to the
+// customer for a ready-made hosted checkout page. Never return your API key.
+console.log(payment.checkoutUrl); // https://your-colxpnd-app.example/pay/pi_...
 ```
 
 ## Checkout (browser-safe methods)
@@ -79,11 +81,38 @@ if (result.payment?.status !== "paid") throw new Error("Payment not confirmed on
 | `payments` | `create`, `get`, `list` (requires API key) |
 | `checkout` | `getPayment`, `prepare` (browser-safe, bound to a payment intent id) |
 | `positions` | `get(wallet)` |
-| `repayment` | `prepare` |
+| `repayment` | `quote`, `prepare` |
 | `withdraw` | `prepare` |
 | `transactions` | `submit`, `get`, `verify`, `list`, `waitForTransaction` |
 | `webhooks` | `list`, `create`, `remove`, `retryDelivery` (requires API key) |
 | `merchants` | `me` (requires API key) |
+
+## Repayment previews and partial repayments
+
+```ts
+const preview = await browser.repayment.quote({
+  wallet: userWallet,
+  amount: "100", // omit or set repayFull: true to close the full debt
+});
+
+console.log({
+  principal: preview.summary.principalBefore,
+  accruedInterest: preview.summary.accruedInterestBefore,
+  repayPrincipal: preview.summary.interest.repayPrincipal,
+  repayInterest: preview.summary.interest.repayInterest,
+  totalRepay: preview.summary.interest.totalRepay,
+  remainingDebt: preview.summary.debtAfter,
+  withdrawable: preview.summary.withdrawable, // per-asset max after this repayment
+});
+
+// Pass withdrawAsset + withdrawAmount (at most summary.withdrawable) to
+// repayment.prepare to repay and release collateral atomically.
+```
+
+`repayment.quote` and `repayment.prepare` return the same `summary` shape, so
+preview numbers match what is signed. After a partial repayment, `withdrawable`
+is recalculated from the remaining debt, Blend collateral factors and health
+threshold — it never assumes the full collateral is free.
 
 ## Errors
 
