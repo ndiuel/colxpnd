@@ -8,9 +8,10 @@ atomically through `Pool::submit(from, spender, to, requests)`.
 - Source: `contracts/colxpnd-adapter/src/lib.rs`
 - Crate / WASM name: `colxpnd_adapter`
 - Soroban SDK: `30`
-- Deployed testnet contract: `CBUAIQIFL5YHA4YWKY3KHG5PB6EOFTW2UIMQTXVLHYVAFI6YICWQYGRA`
-  (WASM hash `3f24d14c81fed067ba0da4b71553f17dbacc82c06dad15a2653aa01879668609`)
-- Deployed WASM size: 8,810 bytes
+- Deployed testnet contract: `CBTMWD2MPOJFQB35OFT2C4EFVNT34OORV4PXGGWN2SVDMGAG2GHA4ILT`
+  (WASM hash `8c075f494b6b20be60ebe6ce9d1b7f5a7618e4262443c51a38cf0ad0d0cdb95d`)
+- Deployed WASM size: 9,190 bytes
+- Self-registration entry point: `register_merchant(merchant)` (requires `merchant.require_auth()`)
 
 > **Current deployment: testnet only.** Hosting COLXPND on Stellar mainnet is the eventual goal;
 > a mainnet adapter deployment requires an independent audit and mainnet pool/USDC configuration
@@ -49,9 +50,20 @@ Requires `admin.require_auth()`; stores `Config` with `paused = false`.
 
 | Function | Description |
 |---|---|
-| `set_merchant(e, merchant: Address, allowed: bool)` | Register or remove a merchant wallet |
+| `set_merchant(e, merchant: Address, allowed: bool)` | Register, override, or revoke a merchant wallet |
 | `set_attestor(e, attestor: BytesN<32>)` | Rotate the intent attestor public key |
-| `set_paused(e, paused: bool)` | Pause/unpause all user operations (views still work) |
+| `set_paused(e, paused: bool)` | Pause/unpause all user operations and merchant self-registration (views still work) |
+
+### Merchant self-registration
+
+| Function | Auth | Description |
+|---|---|---|
+| `register_merchant(e, merchant: Address)` | `merchant.require_auth()` | Adds the caller's own wallet to the merchant allow-list (idempotent), bumps TTLs, and emits `merchant_registered`. Rejected with `Paused` while the adapter is paused. |
+
+Admin `set_merchant(merchant, false)` remains able to revoke any merchant, including one that
+self-registered. The off-chain developer console builds this call for the connected wallet, and
+activates the merchant in the database only after verifying the `merchant_registered` event in a
+successful transaction whose source is that wallet.
 
 ### Views
 
@@ -130,6 +142,7 @@ Testnet network id: `SHA-256("Test SDF Network ; September 2015")`.
 | `repay` | `("repay", user)` | `amount` |
 | `withdraw` | `("withdraw", user)` | `(asset, amount)` |
 | `repay_withdraw` | `("repay_withdraw", user)` | `(repay_amount, asset, withdraw_amount)` |
+| `merchant_registered` | `("merchant_registered", merchant)` | `true` |
 
 The backend independently verifies these events (by contract id and exact fields) and, where
 value moves, the matching USDC SAC `transfer` event before marking a transaction `success` or a
@@ -167,12 +180,13 @@ cargo test
 cargo build --target wasm32v1-none --release
 ```
 
-The 13 unit tests cover config initialization, request construction for quick borrow (with and
+The 16 unit tests cover config initialization, request construction for quick borrow (with and
 without new collateral), borrow-and-pay settlement to merchant and settled marker, duplicate order
-rejection, unregistered merchant rejection, expiry rejection, signature rejection for a different
-amount, zero/negative amount rejection, batched repay/withdraw, pause behavior, order hash merchant
-binding, and intent message adapter/network binding layout. Tests use a mock Blend pool that records
-`submit` arguments and a real Ed25519 signing key.
+rejection, unregistered merchant rejection, merchant self-registration, admin revocation of a
+self-registered merchant, paused-adapter registration rejection, expiry rejection, signature
+rejection for a different amount, zero/negative amount rejection, batched repay/withdraw, pause
+behavior, order hash merchant binding, and intent message adapter/network binding layout. Tests use
+a mock Blend pool that records `submit` arguments and a real Ed25519 signing key.
 
 ---
 
@@ -198,7 +212,15 @@ stellar contract deploy \
   --usdc CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU \
   --attestor <64-HEX-CHAR-ATTESTOR-PUBLIC-KEY>
 
-# Register the demo merchant on-chain
+# Option A: merchant wallet self-registers (requires the merchant's own signature)
+stellar contract invoke \
+  --id <DEPLOYED_ADAPTER_ID> \
+  --source <merchant-identity> \
+  --network testnet \
+  -- register_merchant \
+  --merchant GBG6KJAUXNKOQDTWYNUWOC7RQI24GBE2L2OQVTUGQVS66GQUVQHWND6S
+
+# Option B: admin registers, overrides, or revokes a merchant
 stellar contract invoke \
   --id <DEPLOYED_ADAPTER_ID> \
   --source <admin-identity> \
@@ -223,12 +245,13 @@ Then set `COLXPND_ADAPTER_ADDRESS` to the deployed contract id and point
 
 | Parameter | Value |
 |---|---|
-| Adapter | `CBUAIQIFL5YHA4YWKY3KHG5PB6EOFTW2UIMQTXVLHYVAFI6YICWQYGRA` |
+| Adapter | `CBTMWD2MPOJFQB35OFT2C4EFVNT34OORV4PXGGWN2SVDMGAG2GHA4ILT` |
+| WASM hash | `8c075f494b6b20be60ebe6ce9d1b7f5a7618e4262443c51a38cf0ad0d0cdb95d` |
 | Admin | `GAOSKVBSITNPEWMZQ2KOXJBCBI7WPKC74R6RTSPXOTSWBZHJEAAMPFTK` |
 | Pool | `CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF` |
 | USDC SAC | `CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU` |
 | Attestor | `GBWGILTI4ZLUDEPMR2ZYVK5N6JAARPL5Y5ADPC5LALBAJMPX2HOMQKWD` |
-| Registered merchant | `GBG6KJAUXNKOQDTWYNUWOC7RQI24GBE2L2OQVTUGQVS66GQUVQHWND6S` |
+| Registered merchant | `GBG6KJAUXNKOQDTWYNUWOC7RQI24GBE2L2OQVTUGQVS66GQUVQHWND6S` (self-registered on this deployment; tx `409c846c440e3a2097727169a1d2044a6873105bed6bb6e15efb8ea7ebab600d`) |
 | Verified flows | Quick Borrow tx `e5e09d05…`; Borrow & Pay tx `162f6ce6…` (both `SUCCESS`, adapter + USDC events verified) |
 
 See [`ARCHITECTURE.md`](../ARCHITECTURE.md) for the off-chain security model and

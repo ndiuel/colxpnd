@@ -12,6 +12,7 @@ interface WalletContextValue {
   connect: () => Promise<void>;
   disconnect: () => Promise<void>;
   signTransaction: (xdr: string, networkPassphrase?: string) => Promise<string>;
+  signMessage: (message: string, networkPassphrase?: string) => Promise<string>;
   clearError: () => void;
 }
 
@@ -23,6 +24,9 @@ function friendlyWalletError(err: unknown): string {
     err instanceof Error ? err.message : typeof err === 'string' ? err : 'Wallet request failed.';
   if (/user (declined|rejected)|denied|rejected/i.test(raw)) return 'Request was declined in your wallet.';
   if (/not installed|not available|not found/i.test(raw)) return 'That wallet is not available in this browser. Try another wallet or install Freighter.';
+  if (/does not support.*signMessage|not support.*signMessage/i.test(raw)) {
+    return 'This wallet does not support sign-in message signing. Choose a wallet that supports SEP-53 message signing, such as Freighter, xBull or Lobstr.';
+  }
   if (/network/i.test(raw)) return 'Your wallet network does not match Stellar testnet. Switch it to Testnet and try again.';
   return raw || 'Wallet request failed.';
 }
@@ -106,6 +110,24 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     [address],
   );
 
+  const signMessage = useCallback(
+    async (message: string, networkPassphrase?: string) => {
+      if (!address) throw new Error('Connect a Stellar wallet first.');
+      ensureKit();
+      try {
+        const result = await StellarWalletsKit.signMessage(message, {
+          address,
+          networkPassphrase: networkPassphrase || Networks.TESTNET,
+        });
+        if (!result?.signedMessage) throw new Error('Wallet did not return a message signature.');
+        return result.signedMessage;
+      } catch (err) {
+        throw new Error(friendlyWalletError(err));
+      }
+    },
+    [address],
+  );
+
   const value = useMemo<WalletContextValue>(
     () => ({
       address,
@@ -115,9 +137,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       connect,
       disconnect,
       signTransaction,
+      signMessage,
       clearError: () => setError(null),
     }),
-    [address, connecting, ready, error, connect, disconnect, signTransaction],
+    [address, connecting, ready, error, connect, disconnect, signTransaction, signMessage],
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;

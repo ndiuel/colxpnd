@@ -31,6 +31,7 @@ export function SiteFooter() {
             <div className="label mb-3">Business</div>
             <ul className="space-y-2 font-semibold text-ink-soft">
               <li><Link href="/merchant" className="hover:text-ink">Merchant dashboard</Link></li>
+              <li><Link href="/developer" className="hover:text-ink">Developer console</Link></li>
               <li><Link href="/developers" className="hover:text-ink">Developer API</Link></li>
               <li><Link href="/developers#sdk" className="hover:text-ink">@colxpnd/sdk</Link></li>
               <li><Link href="/developers#webhooks" className="hover:text-ink">Webhooks</Link></li>

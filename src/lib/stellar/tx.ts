@@ -17,6 +17,7 @@ export type TxKind =
   | 'withdraw_collateral'
   | 'repay_and_withdraw'
   | 'usdc_transfer'
+  | 'register_merchant'
   | 'unknown';
 
 export interface ParsedAction {
@@ -99,6 +100,13 @@ export function parseActionFromTransaction(tx: Transaction): ParsedAction | null
 
     if (contractId === c.adapterAddress) {
       switch (fn) {
+        case 'register_merchant':
+          return {
+            kind: 'register_merchant',
+            contractId,
+            wallet: String(args[0]),
+            merchant: String(args[0]),
+          };
         case 'quick_borrow':
           return {
             kind: 'quick_borrow',
@@ -216,7 +224,16 @@ export function verifyActionEvents(action: ParsedAction, events: ParsedContractE
 
   const adapterEvents = events.filter((e) => e.contractId === action.contractId);
 
-  if (action.kind === 'quick_borrow') {
+  if (action.kind === 'register_merchant') {
+    const ev = adapterEvents.find(
+      (e) => e.topics[0] === 'merchant_registered' && e.topics[1] === action.wallet,
+    );
+    if (ev) {
+      result.matchedAdapterEvent = true;
+      result.adapterEvent = { topics: ev.topics, data: ev.data };
+    }
+    result.matchedUsdcTransfer = true;
+  } else if (action.kind === 'quick_borrow') {
     const ev = adapterEvents.find((e) => e.topics[0] === 'quick_borrow');
     if (ev && ev.topics[1] === action.wallet) {
       const data = ev.data as unknown[];

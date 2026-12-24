@@ -29,7 +29,7 @@ export default function CartPage() {
 
   return (
     <div className="page-wrap pt-8 sm:pt-10">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="label">Northstar Supply Co.</div>
           <h1 className="mt-1 text-4xl font-extrabold tracking-tight">Your cart</h1>

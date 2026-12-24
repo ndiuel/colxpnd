@@ -10,6 +10,7 @@ import {
   Code2,
   LayoutDashboard,
   Menu,
+  SquareTerminal,
   Store,
   X,
 } from 'lucide-react';
@@ -33,6 +34,7 @@ const APP_NAV: NavItem[] = [
 const BUSINESS_NAV: NavItem[] = [
   { href: '/merchant', label: 'Merchant', icon: <Building2 className="h-5 w-5" />, match: (p) => p.startsWith('/merchant') },
   { href: '/developers', label: 'Developers', icon: <Code2 className="h-5 w-5" />, match: (p) => p.startsWith('/developers') },
+  { href: '/developer', label: 'Console', icon: <SquareTerminal className="h-5 w-5" />, match: (p) => p === '/developer' || p.startsWith('/developer/') },
 ];
 
 const BOTTOM_NAV: NavItem[] = [
@@ -64,7 +66,7 @@ export function MobileNavProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <MobileNavContext.Provider value={{ open, openMenu, closeMenu }}>
-      <div className={`flex min-h-screen flex-col ${hideBottomNav ? '' : 'pb-bottom-nav md:pb-0'}`}>
+      <div className={`flex min-h-screen flex-col ${hideBottomNav ? '' : 'pb-bottom-nav lg:pb-0'}`}>
         {children}
       </div>
       <MobileDrawer />
@@ -82,7 +84,7 @@ export function MobileMenuButton() {
       aria-expanded={open}
       aria-controls="mobile-menu"
       onClick={openMenu}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-soft transition hover:border-ink/25 md:hidden"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink shadow-soft transition hover:border-ink/25 lg:hidden"
     >
       <Menu className="h-[18px] w-[18px]" />
     </button>
@@ -160,7 +162,7 @@ function MobileDrawer() {
   if (!open) return null;
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         type="button"
         tabIndex={-1}
@@ -238,7 +240,7 @@ function MobileBottomNav() {
   return (
     <nav
       aria-label="Primary mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-paper/90 backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-paper/90 backdrop-blur-xl lg:hidden"
     >
       <div className="mx-auto grid max-w-md grid-cols-5 gap-0.5 px-2 pt-1.5 pb-[calc(0.3rem+env(safe-area-inset-bottom))]">
         {BOTTOM_NAV.map((item) => {

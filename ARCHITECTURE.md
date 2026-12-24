@@ -82,9 +82,27 @@ deployment); the first admin mutation extends the instance TTL.
 
 All admin functions call `config.admin.require_auth()`:
 
-- `set_merchant(merchant, allowed)` — register or remove a merchant wallet.
+- `set_merchant(merchant, allowed)` — register, override, or revoke a merchant wallet.
 - `set_attestor(attestor: BytesN<32>)` — rotate the attestor public key.
 - `set_paused(paused)` — pause/unpause all user operations (views still work).
+
+### Self-serve merchant registration
+
+`register_merchant(merchant)` lets a merchant wallet add itself to the allow-list without admin
+intervention:
+
+- requires `merchant.require_auth()`, so the merchant's own wallet must authorize the transaction;
+- loads the active config first, so a paused adapter rejects registration with `Paused`;
+- sets `Merchant(merchant) = true` (idempotent) and emits
+  `merchant_registered` with topic `("merchant_registered", merchant)` and data `true`;
+- does not affect existing merchants or settled orders. Admin `set_merchant(merchant, false)`
+  still revokes any merchant, self-registered or not.
+
+Off-chain, the developer console prepares this call as an unsigned transaction, the browser wallet
+signs it, and the backend accepts it only when the transaction source is the signed-in wallet,
+contains exactly one `register_merchant` adapter operation for that wallet, and succeeds with a
+verified `merchant_registered` event. Until then the merchant stays `pending` and its API key is
+rejected by the public API.
 
 ### User operations
 
@@ -142,6 +160,7 @@ Replay and double-settlement protections:
 | `repay` | `("repay", user)` | `amount` |
 | `withdraw` | `("withdraw", user)` | `(asset, amount)` |
 | `repay_withdraw` | `("repay_withdraw", user)` | `(repay_amount, asset, withdraw_amount)` |
+| `merchant_registered` | `("merchant_registered", merchant)` | `true` |
 
 The backend independently verifies these events (contract id + topics + amounts) and the matching
 USDC SAC `transfer` event before marking a transaction `success` or a payment `paid`.
@@ -160,12 +179,13 @@ USDC SAC `transfer` event before marking a transaction `success` or a payment `p
 | 8 | `InvalidOrderId` | Empty or >64-byte order id |
 | 9 | `InvalidExpiry` | Reserved/invalid expiry |
 
-### Test coverage (13 tests)
+### Test coverage (16 tests)
 
 `cargo test` covers config initialization requiring constructor arguments, request construction for
 quick borrow (with and without new collateral), borrow-and-pay merchant settlement and settled
 marker, duplicate order rejection, merchant registry rejection, expiry rejection, amount signature
-rejection, zero/negative amount rejection, batched repay/withdraw, pause behavior, order hash
+rejection, zero/negative amount rejection, self-registration, admin revocation of a self-registered
+merchant, paused-adapter registration rejection, batched repay/withdraw, pause behavior, order hash
 merchant binding, and intent message length/binding layout. Tests use a mock pool that records
 `submit` arguments and call count, plus a real Ed25519 signing key for intent signatures.
 
@@ -187,6 +207,8 @@ Single Next.js 16 (App Router) service, Node.js 22 runtime, TypeScript, Drizzle 
 | Demo merchant API key | Server environment / seed | Operator |
 | Webhook signing secrets | SQLite per endpoint (fallback server env) | Operator / merchant |
 | Payment/order/quotes/webhook state | SQLite on Railway volume | Service |
+| Developer console session token | HttpOnly cookie in browser; SHA-256 hash in SQLite | Merchant wallet owner |
+| Developer sign-in challenge | SQLite (`developer_challenges`), single-use, 5-minute TTL | Service |
 
 ### Services
 
@@ -197,8 +219,14 @@ Single Next.js 16 (App Router) service, Node.js 22 runtime, TypeScript, Drizzle 
   health-factor checks.
 - `src/lib/services/transactions.ts` — chain result application, event verification, intent/order
   state transitions, webhook emission, refresh.
-- `src/lib/services/merchants.ts` — merchant creation, API key generation/HMAC hashing, auth.
-- `src/lib/services/webhooks.ts` — endpoint management, HMAC signing, SSRF-safe delivery, retries.
+- `src/lib/services/merchants.ts` — merchant creation, API key generation/HMAC hashing, key
+  rotation/revocation with audit events, developer-safe merchant views, auth.
+- `src/lib/services/developer.ts` — wallet challenge issuance/verification (SEP-53 + compatible
+  fallbacks), hashed developer sessions, cookie handling, same-origin checks, session views.
+- `src/lib/services/developer-onboarding.ts` — prepares `register_merchant` transactions and
+  validates/submits the wallet-signed registration call.
+- `src/lib/services/webhooks.ts` — endpoint management, HMAC signing, SSRF-safe delivery, retries,
+  and `webhook.test` events from the developer console.
 - `src/lib/services/idempotency.ts` — merchant-scoped idempotency key lifecycle.
 
 ### Transaction verification pipeline
@@ -207,8 +235,8 @@ Single Next.js 16 (App Router) service, Node.js 22 runtime, TypeScript, Drizzle 
    are rejected because the user wallet must remain source/fee payer/authorizer.
 2. Signed transactions require at least one signature and **exactly one operation**.
 3. The operation must be a single `invokeHostFunction` calling either the configured adapter
-   (`quick_borrow`, `borrow_and_pay`, `repay`, `withdraw_collateral`, `repay_and_withdraw`) or the
-   configured USDC SAC (`transfer`).
+   (`quick_borrow`, `borrow_and_pay`, `repay`, `withdraw_collateral`, `repay_and_withdraw`,
+   `register_merchant`) or the configured USDC SAC (`transfer`).
 4. `tx.source` must equal the operation's user/from address.
 5. Backup/off-chain action parsing uses the transaction envelope; the result event verification uses
    actual chain events from `getTransaction`.
@@ -252,9 +280,29 @@ pending/processing ── expiresAt passed ──> expired (stale sweep)
 ### Backend security controls
 
 - **Auth:** merchant API key required for payment creation/get/list, merchant profile, and webhook
-  endpoints. Keys are generated with 24 random bytes (`colx_live_` + hex), stored as
-  `HMAC-SHA256(API_SECRET, key)`, looked up by full digest, and compared in constant time. The
-  prefix displayed in UI is never used for authentication.
+  endpoints. Keys are generated with 24 random bytes (`colx_test_` on testnet, `colx_live_`
+  otherwise, plus hex), stored as `HMAC-SHA256(API_SECRET, key)`, looked up by full digest, and
+  compared in constant time. The prefix displayed in UI is never used for authentication. Keys
+  carry `active`/`revoked` status and created/last-used/revoked timestamps; rotation replaces the
+  hash immediately (old key fails), revocation disables it, and each issued/rotated/revoked key
+  event is appended to `merchant_key_events`.
+- **Developer console auth:** `POST /api/developer/auth/challenge` issues a random nonce message
+  bound to the configured domain and wallet with a 5-minute TTL. `POST /api/developer/auth/verify`
+  accepts base64/hex 64-byte Ed25519 signatures over the SEP-53 digest
+  `SHA-256("Stellar Signed Message:\n" + message)`, or fallbacks over `SHA-256(message)` / raw
+  message for wallets exposing lower-level signing. Challenges are wallet-bound and single-use
+  (conditional update on `used_at`), so replays fail. Success creates a 32-byte session token;
+  only its SHA-256 hash is stored (`developer_sessions`), sent as an HttpOnly, SameSite=Lax,
+  `Secure` (HTTPS/production) cookie for 7 days. Logout revokes the session row. Mutating console
+  routes enforce `Origin` against the request origin/`APP_URL`, require the session cookie, and
+  are rate limited.
+- **Self-serve onboarding:** `POST /api/developer/merchant` creates a `pending` merchant bound to
+  the session wallet and returns the API key/`colx_test_` secret exactly once. Registration
+  prepare/submit requires the session, targets only the configured adapter, requires the signed-in
+  wallet to be the transaction source and operation authorizer, and activates the merchant only
+  after `processSignedTransaction` records a verified success with the `merchant_registered` event
+  (storing `on_chain_registered_at` and `registration_tx_hash`). Playground payment creation is
+  blocked until activation, and the public API rejects pending/revoked keys.
 - **Input validation:** Zod schemas for all bodies; Stellar `G...`/`C...` address regexes; contract
   ids validated; numeric strings parsed with decimal-aware `parseUnits`; JSON body size capped at
   1 MB (Content-Length and actual bytes), demo webhook at 256 KB.
@@ -289,7 +337,10 @@ pending/processing ── expiresAt passed ──> expired (stale sweep)
 
 | Table | Key fields |
 |---|---|
-| `merchants` | id, name, wallet_address (unique), api_key_hash (unique), api_key_prefix, status |
+| `merchants` | id, name, wallet_address (unique), api_key_hash (unique), api_key_prefix, api_key_status, api_key_created_at, api_key_last_used_at, api_key_revoked_at, on_chain_registered_at, registration_tx_hash, status |
+| `merchant_key_events` | id, merchant_id, event (`issued`/`rotated`/`revoked`), key_prefix, actor_wallet, created_at |
+| `developer_challenges` | id, wallet_address, message, expires_at, used_at, created_at |
+| `developer_sessions` | id (SHA-256 of cookie token), wallet_address, expires_at, created_at, last_seen_at, revoked_at |
 | `payment_intents` | id, merchant_id, order_ref (unique per merchant), amount_raw, currency, status, customer_wallet, order_hash, tx_hash, metadata (prepared hashes), expires_at, paid_at |
 | `orders` | id, merchant_id, order_ref, items_json, amount_raw, status, payment_intent_id, customer_wallet |
 | `transactions` | id, hash (unique), kind, wallet, merchant_id, payment_intent_id, status, ledger, amount_raw, asset, order_ref, metadata (action + verification), created/submitted/verified timestamps |
@@ -350,6 +401,10 @@ Railway project
 | Payment marked paid by unrelated tx | Action amount/wallet/orderHash must match intent; prepared hash tracking for transfer attempts |
 | Customer wallet race / hijack | First prepare atomically binds customer wallet; later different wallet -> 403 |
 | Malicious or leaked merchant API key prefix | Auth uses full HMAC digest lookup + timing-safe compare; keys never sent to browsers |
+| Stolen/replayed console sign-in challenge | Wallet-bound single-use challenge with 5-minute TTL; consumed atomically on verify; hashed HttpOnly session cookie; logout revokes session |
+| Cross-site console requests / CSRF | SameSite=Lax cookie plus same-origin `Origin` check on mutating developer routes; CORS not opened |
+| Unauthorized merchant self-registration or front-running | `register_merchant` requires the merchant's own wallet signature; backend requires the signed-in wallet as transaction source/authorizer and verifies the `merchant_registered` event before activation; admin can revoke or pause |
+| Leaked/abused API key after rotation | Key rotate/revoke updates hash immediately; old key rejected; key usage and lifecycle events tracked |
 | SSRF via webhook URL or redirect | Public HTTPS only; extensive private/reserved IP deny-list; DNS resolved at creation and pinned at connect; no redirects; 5 s timeout |
 | Webhook forgery | HMAC-SHA256 over timestamp + raw body; 5-minute timestamp window in demo receiver; constant-time compare |
 | Oversized/abusive requests | 1 MB body cap, Zod validation, per-route rate limits, SQLite concurrency limits |
@@ -382,9 +437,16 @@ Railway project
 
 ## 5. Verification evidence
 
-- `npm run test:contracts` — 13/13 contract tests pass (WSL + Rust/Soroban).
-- `npm test` — 38/38 backend Vitest tests pass (amount/i128 bounds, V2 intent byte layout and
-  binding, order hash, input schemas, production SSRF URL blocking).
+- `npm run test:contracts` — 16/16 contract tests pass (WSL + Rust/Soroban), including
+  self-registration, admin revocation, and paused registration rejection.
+- `npm test` — 59/59 backend Vitest tests pass (amount/i128 bounds, V2 intent byte layout and
+  binding, order hash, input schemas, production SSRF URL blocking, SEP-53/signature fallback
+  verification, challenge replay/expiry/wrong-wallet rejection, session cookies/revocation,
+  same-origin checks, key lifecycle audit events, registration transaction matching).
+- Local developer console E2E probe passed (challenge/verify, cookie, merchant creation, signed
+  `register_merchant` submission on the new adapter, playground payment, hosted checkout, signed
+  webhook test/retry, key rotate/revoke/reissue, logout) and responsive audit passed across
+  320-1440 px and 12 routes with zero horizontal overflow.
 - `npx tsc --noEmit` — clean.
 - `npm run build` — succeeds (SDK build + Next.js production build).
 - Testnet transaction `162f6ce6c1cbde94cf75c080b39b0911d7995751d982a1ee88af912a2f6b0a06`

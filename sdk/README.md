@@ -10,9 +10,24 @@ by the user's wallet.
 
 ## Install
 
+The package is distributed as a built tarball on GitHub releases (`sdk-v1.0.0`); npm publishing is
+deferred for now:
+
 ```bash
-npm install @colxpnd/sdk
+npm install https://github.com/ndiuel/colxpnd/releases/download/sdk-v1.0.0/colxpnd-sdk-1.0.0.tgz
 ```
+
+Or build it from this repository:
+
+```bash
+npm --prefix sdk install
+npm --prefix sdk run build
+npm install ./sdk
+```
+
+Merchants can create an account and get a testnet API key (`colx_test_...`) through the
+self-serve developer console at `/developer` on the COLXPND app: sign in with a Stellar wallet,
+create the merchant, sign `register_merchant` from that wallet, then copy the one-time key.
 
 ## Quick start
 

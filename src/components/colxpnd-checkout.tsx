@@ -372,16 +372,16 @@ export function ColxpndCheckout({
     <div className="overflow-hidden rounded-3xl border border-line bg-surface shadow-soft">
       <div className="border-b border-line bg-surface2 px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink text-paper dark:bg-lime/15 dark:text-lime">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-ink text-paper dark:bg-lime/15 dark:text-lime">
               <Store className="h-5 w-5" />
             </span>
-            <div>
-              <div className="text-lg font-extrabold leading-tight">{payment.merchant.name}</div>
-              <div className="text-sm font-semibold text-muted">Order {payment.orderId}</div>
+            <div className="min-w-0">
+              <div className="break-words text-lg font-extrabold leading-tight">{payment.merchant.name}</div>
+              <div className="break-all text-sm font-semibold text-muted">Order {payment.orderId}</div>
             </div>
           </div>
-          <div className="text-right">
+          <div className="shrink-0 text-right">
             <div className="text-2xl font-extrabold tnum">{payment.amount} USDC</div>
             <div className="text-xs font-semibold text-muted">Pay with {method === 'colxpnd' ? 'COLXPND' : 'USDC'}</div>
           </div>
@@ -563,7 +563,7 @@ export function ColxpndCheckout({
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <label htmlFor="checkout-collateral" className="label">Collateral to supply (optional)</label>
                     {selectedAsset && (
                       <button
@@ -605,15 +605,15 @@ export function ColxpndCheckout({
               </div>
             ) : (
               <div className="rounded-2xl border border-line bg-surface2 p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3">
                     <AssetIcon symbol="USDC" size="lg" />
-                    <div>
+                    <div className="min-w-0">
                       <div className="font-extrabold">Pay from wallet balance</div>
                       <div className="text-sm font-semibold text-muted">No borrowing, no collateral required.</div>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="shrink-0 sm:text-right">
                     <div className="label">Your USDC</div>
                     <div className="text-xl font-extrabold tnum">{positions.balances.usdcBalance.toLocaleString('en-US', { maximumFractionDigits: 4 })}</div>
                   </div>
@@ -672,13 +672,13 @@ export function ColxpndCheckout({
 
               {prepared && usdcQuote && (
                 <div className="mt-4">
-                  <div className="flex items-center justify-between rounded-2xl border border-line bg-surface p-3.5">
-                    <div>
+                  <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
                       <div className="label">You pay</div>
                       <div className="mt-1 text-xl font-extrabold tnum">{usdcQuote.amount} USDC</div>
                       <div className="text-xs font-semibold text-muted">From your wallet balance</div>
                     </div>
-                    <div className="text-right">
+                    <div className="shrink-0 sm:text-right">
                       <div className="label">Balance after</div>
                       <div className="mt-1 text-lg font-extrabold tnum">
                         {Math.max(0, Number(usdcQuote.walletUsdcBalance) - Number(usdcQuote.amount)).toLocaleString('en-US', { maximumFractionDigits: 2 })} USDC
@@ -723,7 +723,7 @@ export function ColxpndCheckout({
               )}
             </div>
             {payment.status !== 'pending' && !busy && (
-              <div className="mt-3 flex items-center justify-between text-xs font-semibold text-muted">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-muted">
                 <span>Status: <StatusBadge status={payment.status} /></span>
                 <button type="button" onClick={() => void loadPayment()} className="font-bold underline underline-offset-2 hover:text-ink">Refresh status</button>
               </div>

@@ -20,6 +20,7 @@ backups/
 
 # build outputs
 sdk/dist/
+sdk/*.tgz
 contracts/**/target/
 contracts/**/*.wasm
 

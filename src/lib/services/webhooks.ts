@@ -506,3 +506,62 @@ export async function retryWebhookDelivery(merchantId: string, deliveryId: strin
 export function getIntentForEvent(intentId: string): PaymentIntent | null {
   return getDb().select().from(paymentIntents).where(eq(paymentIntents.id, intentId)).get() ?? null;
 }
+
+/**
+ * Send a signed `webhook.test` event to one endpoint or all active endpoints
+ * belonging to the merchant. Uses the same signing, SSRF validation and
+ * delivery logging path as real payment events.
+ */
+export async function sendTestWebhookEvent(
+  merchant: Merchant,
+  endpointId?: string,
+): Promise<WebhookDelivery[]> {
+  const db = getDb();
+  const allEndpoints = db
+    .select()
+    .from(webhookEndpoints)
+    .where(and(eq(webhookEndpoints.merchantId, merchant.id), eq(webhookEndpoints.active, true)))
+    .all();
+  const endpoints = endpointId
+    ? allEndpoints.filter((endpoint) => endpoint.id === endpointId)
+    : allEndpoints;
+  if (endpointId && endpoints.length === 0) {
+    throw new ApiError(404, 'webhook_not_found', 'Active webhook endpoint not found.');
+  }
+  if (endpoints.length === 0) {
+    throw new ApiError(422, 'no_webhook_endpoints', 'Create an active webhook endpoint before sending a test event.');
+  }
+  const now = Date.now();
+  const eventId = `evt_test_${crypto.randomBytes(10).toString('hex')}`;
+  const payload = JSON.stringify({
+    id: eventId,
+    type: 'webhook.test',
+    createdAt: new Date(now).toISOString(),
+    data: {
+      merchantId: merchant.id,
+      message: 'Test delivery from the COLXPND developer console.',
+      test: true,
+    },
+  });
+  const deliveries: WebhookDelivery[] = [];
+  for (const endpoint of endpoints) {
+    const delivery: WebhookDelivery = {
+      id: `whd_${crypto.randomBytes(10).toString('hex')}`,
+      endpointId: endpoint.id,
+      merchantId: merchant.id,
+      paymentIntentId: null,
+      eventId,
+      eventType: 'webhook.test',
+      payload,
+      status: 'pending',
+      attempts: 0,
+      lastStatusCode: null,
+      lastError: null,
+      createdAt: now,
+      deliveredAt: null,
+    };
+    db.insert(webhookDeliveries).values(delivery).run();
+    deliveries.push(await attemptDelivery(delivery, endpoint));
+  }
+  return deliveries;
+}

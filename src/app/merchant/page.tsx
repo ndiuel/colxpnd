@@ -84,10 +84,10 @@ export default async function MerchantPage() {
       </div>
 
       <Card className="mt-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="flex items-center gap-4">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-ink text-lg font-extrabold text-lime dark:bg-lime dark:text-ink">NS</span>
-          <div>
-            <div className="text-xl font-extrabold">{dashboard.merchant.name}</div>
+        <div className="flex min-w-0 items-center gap-4">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-ink text-lg font-extrabold text-lime dark:bg-lime dark:text-ink">NS</span>
+          <div className="min-w-0">
+            <div className="break-words text-xl font-extrabold">{dashboard.merchant.name}</div>
             <div className="mt-0.5 text-sm font-semibold text-muted">Settlement wallet</div>
             <div className="break-all font-mono text-xs font-semibold text-ink-soft">{dashboard.merchant.walletAddress}</div>
           </div>
@@ -143,8 +143,8 @@ export default async function MerchantPage() {
       <div className="mt-6 grid gap-5 lg:grid-cols-3">
         <div className="min-w-0 space-y-5 lg:col-span-2">
           <Card className="overflow-hidden">
-            <div className="flex items-center justify-between border-b border-line px-5 py-4 sm:px-6">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+              <div className="min-w-0">
                 <h2 className="text-xl font-extrabold">Payments</h2>
                 <p className="text-sm font-medium text-muted">Amounts, customers, order references and live on-chain verification.</p>
               </div>
@@ -254,7 +254,7 @@ export default async function MerchantPage() {
                           {items.map((i) => `${i.quantity ?? 1}× ${i.name ?? 'Item'}`).join(' · ') || 'Store order'}
                         </div>
                       </div>
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-4">
                         <span className="font-extrabold tnum">{order.amount} USDC</span>
                         <Link href={`/store/order/${encodeURIComponent(order.orderRef)}`} className="inline-flex items-center gap-1 text-sm font-bold text-ink-soft hover:text-ink">
                           Receipt <ArrowUpRight className="h-4 w-4" />
@@ -326,9 +326,14 @@ export default async function MerchantPage() {
             <p className="mt-2 text-sm font-medium leading-relaxed text-muted">
               External merchants create payment intents with their API key, keep it server-side, and use the checkout widget or SDK to collect payment. Order references are unique per merchant and idempotency keys protect payment creation.
             </p>
-            <Link href="/developers" className="btn-primary btn-sm mt-4 w-full">
-              Read the developer docs <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="mt-4 flex flex-col gap-2">
+              <Link href="/developer" className="btn-primary btn-sm w-full">
+                Open the developer console <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link href="/developers" className="btn-secondary btn-sm w-full">
+                Read the developer docs <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </Card>
 
           <div className="surface-note leading-relaxed">

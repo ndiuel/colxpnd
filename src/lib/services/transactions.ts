@@ -95,6 +95,8 @@ function needsVerification(action: ParsedAction, verification: EventVerification
       return verification.matchedAdapterEvent && verification.matchedUsdcTransfer;
     case 'usdc_transfer':
       return verification.matchedUsdcTransfer;
+    case 'register_merchant':
+      return verification.matchedAdapterEvent;
     default:
       return false;
   }
@@ -271,6 +273,21 @@ export async function applyChainResult(input: {
       tx.update(transactions).set(record).where(eq(transactions.id, txId)).run();
     } else {
       tx.insert(transactions).values(record).run();
+    }
+
+    if (effectiveAction.kind === 'register_merchant' && finalStatus === 'success' && merchant) {
+      const nowRegistered = merchant.walletAddress === effectiveAction.wallet;
+      if (nowRegistered) {
+        tx.update(merchants)
+          .set({
+            status: 'active',
+            onChainRegisteredAt: now,
+            registrationTxHash: hash,
+            updatedAt: now,
+          })
+          .where(eq(merchants.id, merchant.id))
+          .run();
+      }
     }
 
     if (intent && merchant) {

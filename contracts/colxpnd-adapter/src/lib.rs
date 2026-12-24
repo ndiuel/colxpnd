@@ -128,6 +128,20 @@ impl ColxpndAdapter {
         bump_instance(&e);
     }
 
+    /// Self-serve merchant onboarding: a wallet authorizes its own registration.
+    /// Admin `set_merchant` can still pause, override or revoke any merchant.
+    /// Registration is rejected while the adapter is paused.
+    pub fn register_merchant(e: Env, merchant: Address) {
+        let _config = load_active_config(&e);
+        merchant.require_auth();
+        let key = DataKey::Merchant(merchant.clone());
+        e.storage().persistent().set(&key, &true);
+        bump_persistent(&e, &key);
+        bump_instance(&e);
+        e.events()
+            .publish((Symbol::new(&e, "merchant_registered"), merchant), true);
+    }
+
     pub fn set_attestor(e: Env, attestor: BytesN<32>) {
         let mut config = load_config(&e);
         config.admin.require_auth();
@@ -777,6 +791,37 @@ mod test {
         );
         // Host error from ed25519_verify (not our custom error).
         assert!(res.is_err());
+    }
+
+    #[test]
+    fn merchant_can_self_register() {
+        let s = setup();
+        let client = ColxpndAdapterClient::new(&s.e, &s.adapter);
+        let fresh = Address::generate(&s.e);
+        assert!(!client.is_merchant(&fresh));
+        client.register_merchant(&fresh);
+        assert!(client.is_merchant(&fresh));
+    }
+
+    #[test]
+    fn admin_can_revoke_self_registered_merchant() {
+        let s = setup();
+        let client = ColxpndAdapterClient::new(&s.e, &s.adapter);
+        let fresh = Address::generate(&s.e);
+        client.register_merchant(&fresh);
+        assert!(client.is_merchant(&fresh));
+        client.set_merchant(&fresh, &false);
+        assert!(!client.is_merchant(&fresh));
+    }
+
+    #[test]
+    fn paused_adapter_rejects_self_registration() {
+        let s = setup();
+        let client = ColxpndAdapterClient::new(&s.e, &s.adapter);
+        let fresh = Address::generate(&s.e);
+        client.set_paused(&true);
+        let res = client.try_register_merchant(&fresh);
+        assert_eq!(res, Err(Ok(contract_error(AdapterError::Paused))));
     }
 
     #[test]

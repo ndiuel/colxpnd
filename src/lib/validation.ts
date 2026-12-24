@@ -61,6 +61,24 @@ export const createWebhookSchema = z.object({
   secret: z.string().min(16).max(128).optional(),
 });
 
+export const developerChallengeSchema = z.object({
+  wallet: walletSchema,
+});
+
+export const developerVerifySchema = z.object({
+  challengeId: z.string().min(3).max(100),
+  wallet: walletSchema,
+  signature: z.string().min(20).max(2000),
+});
+
+export const developerMerchantCreateSchema = z.object({
+  name: z.string().trim().min(2, 'Merchant name must be at least 2 characters.').max(80),
+});
+
+export const developerWebhookTestSchema = z.object({
+  endpointId: z.string().min(3).max(80).optional(),
+});
+
 const MAX_JSON_BODY_BYTES = 1_000_000;
 
 export async function parseJsonBody<T>(request: Request, schema: z.ZodType<T>): Promise<T> {

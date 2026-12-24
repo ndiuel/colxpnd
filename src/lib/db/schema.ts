@@ -21,6 +21,12 @@ export const merchants = sqliteTable(
     walletAddress: text('wallet_address').notNull(),
     apiKeyHash: text('api_key_hash').notNull(),
     apiKeyPrefix: text('api_key_prefix').notNull(),
+    apiKeyStatus: text('api_key_status').notNull().default('active'),
+    apiKeyCreatedAt: integer('api_key_created_at'),
+    apiKeyLastUsedAt: integer('api_key_last_used_at'),
+    apiKeyRevokedAt: integer('api_key_revoked_at'),
+    onChainRegisteredAt: integer('on_chain_registered_at'),
+    registrationTxHash: text('registration_tx_hash'),
     status: text('status').notNull().default('active'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
@@ -29,6 +35,54 @@ export const merchants = sqliteTable(
     uniqueIndex('merchants_wallet_unique').on(t.walletAddress),
     uniqueIndex('merchants_api_key_prefix_unique').on(t.apiKeyPrefix),
   ],
+);
+
+export const developerChallenges = sqliteTable(
+  'developer_challenges',
+  {
+    id: text('id').primaryKey(),
+    walletAddress: text('wallet_address').notNull(),
+    message: text('message').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    usedAt: integer('used_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('developer_challenges_wallet_idx').on(t.walletAddress),
+    index('developer_challenges_expires_idx').on(t.expiresAt),
+  ],
+);
+
+export const developerSessions = sqliteTable(
+  'developer_sessions',
+  {
+    /** SHA-256 of the opaque cookie token (the raw token is never stored). */
+    id: text('id').primaryKey(),
+    walletAddress: text('wallet_address').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    createdAt: integer('created_at').notNull(),
+    lastSeenAt: integer('last_seen_at').notNull(),
+    revokedAt: integer('revoked_at'),
+  },
+  (t) => [
+    index('developer_sessions_wallet_idx').on(t.walletAddress),
+    index('developer_sessions_expires_idx').on(t.expiresAt),
+  ],
+);
+
+export const merchantKeyEvents = sqliteTable(
+  'merchant_key_events',
+  {
+    id: text('id').primaryKey(),
+    merchantId: text('merchant_id')
+      .notNull()
+      .references(() => merchants.id, { onDelete: 'cascade' }),
+    event: text('event').notNull(),
+    keyPrefix: text('key_prefix').notNull(),
+    actorWallet: text('actor_wallet'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('merchant_key_events_merchant_idx').on(t.merchantId, t.createdAt)],
 );
 
 export const borrowQuotes = sqliteTable(
@@ -202,6 +256,9 @@ export type TransactionRecord = typeof transactions.$inferSelect;
 export type BorrowQuoteRecord = typeof borrowQuotes.$inferSelect;
 export type WebhookEndpoint = typeof webhookEndpoints.$inferSelect;
 export type WebhookDelivery = typeof webhookDeliveries.$inferSelect;
+export type DeveloperChallenge = typeof developerChallenges.$inferSelect;
+export type DeveloperSession = typeof developerSessions.$inferSelect;
+export type MerchantKeyEvent = typeof merchantKeyEvents.$inferSelect;
 
 // Keep drizzle's sql import tree-shakeable if unused in future edits.
 void sql;

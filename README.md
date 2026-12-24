@@ -13,7 +13,7 @@ so a user can:
 3. **Checkout** — pay a merchant with borrowed USDC or with USDC already in the wallet.
 4. **Repay / Withdraw** — repay & withdraw in one atomic transaction (default), with principal vs accrued interest displayed and withdrawable collateral recalculated from the post-repayment debt and health threshold.
 5. **Merchant tools** — payment intents with hosted payment links (`/pay/:paymentId`), signed webhooks, deliveries, retry, and a dashboard.
-6. **Developer surface** — public REST API, `@colxpnd/sdk`, docs, a reusable checkout widget, and live API usage shown in the demo store checkout.
+6. **Developer surface** — public REST API, `@colxpnd/sdk`, docs, a reusable checkout widget, live API usage shown in the demo store checkout, and a self-serve developer console (`/developer`) where a merchant signs in with their wallet, creates an account, registers on-chain from their own wallet, and manages API keys, payments, and webhooks.
 
 COLXPND never holds user funds and never stores private keys or seed phrases. Every state-changing
 action is prepared as an unsigned Soroban transaction by the backend and signed by the user's own
@@ -30,6 +30,8 @@ wallet through Stellar Wallets Kit.
 - **Demo store:** https://colxpnd-production.up.railway.app/store
 - **Merchant dashboard:** https://colxpnd-production.up.railway.app/merchant
 - **Developer docs:** https://colxpnd-production.up.railway.app/developers
+- **Developer console:** https://colxpnd-production.up.railway.app/developer
+- **SDK release:** https://github.com/ndiuel/colxpnd/releases/tag/sdk-v1.0.0
 
 Railway runs one replica with a persistent volume mounted at `/data` and
 `SQLITE_PATH=/data/colxpnd.db`. Migrations run on start and the idempotent seed has been run, so
@@ -79,6 +81,12 @@ phrase or private key; it prepares unsigned transactions and your wallet signs t
    links, explorer hashes, and HMAC-signed webhook deliveries (`payment.paid` → demo receiver
    HTTP 200). Visit `/developers` for the REST API and `@colxpnd/sdk`.
 
+6. **Developer console.** Open `/developer`, sign in by signing the single-use challenge with your
+   wallet, create a merchant account bound to your settlement wallet, fund it on testnet if needed,
+   sign the `register_merchant` transaction from your own wallet, and use the one-time
+   `colx_test_` API key for the payment playground and webhooks. Rotate or revoke the key at any
+   time; every key event is recorded.
+
 Presenting or recording a demo? [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md) has a 2:45–3:15 demo video
 script, shot list, and backup transaction proofs.
 
@@ -89,8 +97,8 @@ script, shot list, and backup transaction proofs.
 | Item | Value |
 |---|---|
 | Network | Stellar Testnet (`Test SDF Network ; September 2015`) |
-| `ColxpndAdapter` | `CBUAIQIFL5YHA4YWKY3KHG5PB6EOFTW2UIMQTXVLHYVAFI6YICWQYGRA` |
-| Adapter WASM hash | `3f24d14c81fed067ba0da4b71553f17dbacc82c06dad15a2653aa01879668609` |
+| `ColxpndAdapter` | `CBTMWD2MPOJFQB35OFT2C4EFVNT34OORV4PXGGWN2SVDMGAG2GHA4ILT` |
+| Adapter WASM hash | `8c075f494b6b20be60ebe6ce9d1b7f5a7618e4262443c51a38cf0ad0d0cdb95d` |
 | Blend v2 pool | `CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF` |
 | USDC (Blend test USDC SAC) | `CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU` |
 | USDC issuer | `GATALTGTWIOT6BUDBCZM3Q4QO4BO2COLOAZ7IYSKPLC2PMSOPPGF5V56` |
@@ -103,8 +111,13 @@ script, shot list, and backup transaction proofs.
 | Demo merchant wallet | `GBG6KJAUXNKOQDTWYNUWOC7RQI24GBE2L2OQVTUGQVS66GQUVQHWND6S` |
 
 The adapter is initialized with admin `GAOSKVBSITNPEWMZQ2KOXJBCBI7WPKC74R6RTSPXOTSWBZHJEAAMPFTK`,
-the testnet Blend pool, the USDC SAC, and the attestor key. The demo merchant wallet is registered
-on-chain via `set_merchant`.
+the testnet Blend pool, the USDC SAC, and the attestor key. This deployment adds permissionless
+self-registration: `register_merchant(merchant)` requires `merchant.require_auth()`, is rejected
+while the adapter is paused, and emits `merchant_registered`; the admin keeps `set_merchant` to
+pause or revoke any merchant. The demo merchant wallet self-registered via
+[`register_merchant` tx `409c846c440e3a2097727169a1d2044a6873105bed6bb6e15efb8ea7ebab600d`](https://stellar.expert/explorer/testnet/tx/409c846c440e3a2097727169a1d2044a6873105bed6bb6e15efb8ea7ebab600d).
+The previous adapter deployment (`CBUAIQIF...`) had no upgrade entry point and was replaced by
+this deployment.
 
 ### Verified on-chain proofs (hardened adapter)
 
@@ -118,9 +131,10 @@ on-chain via `set_merchant`.
 | Withdraw via `@colxpnd/sdk` (0.1 XLM) | [`55c1adc954f79cc229b90929c0a3d0045082bf8625e38e11f388440978c58f56`](https://stellar.expert/explorer/testnet/tx/55c1adc954f79cc229b90929c0a3d0045082bf8625e38e11f388440978c58f56) | 6369670 | Verified `withdraw_collateral`; collateral reduced |
 | Atomic repay + withdraw via `@colxpnd/sdk` (0.05 USDC + 0.1 XLM) | [`78326b7acc00a1428f3ce08ba93699a90009990d27f3988cb63be04ebfb8b823`](https://stellar.expert/explorer/testnet/tx/78326b7acc00a1428f3ce08ba93699a90009990d27f3988cb63be04ebfb8b823) | 6369671 | Verified `repay_and_withdraw` in one adapter operation |
 
-The contract unit suite has 13 tests covering request construction, atomic merchant settlement,
-duplicate-order rejection, merchant registration, expiry, amounts, signatures, pause behavior,
-admin config, and TTL/extension safety.
+The contract unit suite has 16 tests covering request construction, atomic merchant settlement,
+duplicate-order rejection, self-registration (`merchant_can_self_register`), admin revocation of a
+self-registered merchant, paused-adapter registration rejection, expiry, amounts, signatures,
+pause behavior, admin config, and TTL/extension safety.
 
 ---
 
@@ -202,6 +216,7 @@ webhook URLs.
 | `DEMO_MERCHANT_NAME` | Demo merchant display name | Used by seed |
 | `DEMO_MERCHANT_WALLET` | Demo merchant wallet | Used by seed |
 | `DEMO_MERCHANT_API_KEY` | Demo merchant API key | Used by seed and server-side demo store checkout |
+| `DEMO_MERCHANT_REGISTRATION_TX` | Demo merchant `register_merchant` tx hash | Optional; lets `npm run seed` backfill `on_chain_registered_at` / `registration_tx_hash` for the demo merchant |
 
 If `NODE_ENV=production` and either signing/pepper secret is missing, shorter than 32 characters,
 or a known development placeholder, the server refuses to start. `next build` is exempt so builds
@@ -254,6 +269,21 @@ can run without runtime secrets.
 5. The backend marks the intent `paid` and emits `payment.paid` only after confirming the adapter
    `borrow_pay` event and the exact USDC `transfer` to the merchant in the same successful
    transaction. Otherwise the intent can only become `failed` or remain unverified.
+
+### Self-serve merchant onboarding (Option B)
+
+1. Merchant opens `/developer` and connects their Stellar wallet (no admin approval or seed phrase).
+2. Signing in: the backend issues a single-use, 5-minute challenge; the wallet signs it (SEP-53
+   message signing, with raw/sha256 fallbacks); the backend verifies it and sets an HttpOnly
+   session cookie whose token hash is stored in `developer_sessions`.
+3. The merchant creates their account bound to that settlement wallet and receives a one-time
+   `colx_test_` API key (only its HMAC digest is stored).
+4. After funding the wallet on testnet if needed, the merchant signs the prepared
+   `register_merchant(merchant)` adapter transaction from their own wallet. The backend submits
+   it and activates the merchant only after verifying the `merchant_registered` event on-chain.
+5. The console unlocks the payment playground (hosted checkout links), webhook setup/test/retry,
+   delivery logs, and API key rotation/revocation with audit history. Admin `set_merchant` can
+   still revoke or pause any merchant on-chain.
 
 ### Wallet USDC checkout
 
@@ -320,6 +350,42 @@ Webhook signatures use `X-Colxpnd-Signature: t=<unix>,v1=<hex hmac-sha256(secret
 Verify the HMAC, reject timestamps older than 5 minutes, and fulfill only on `payment.paid`. See
 `sdk/README.md` for the complete SDK surface.
 
+The SDK is distributed from the GitHub release for now (`sdk-v1.0.0`, asset
+`colxpnd-sdk-1.0.0.tgz`); npm publishing is deferred:
+
+```bash
+npm install https://github.com/ndiuel/colxpnd/releases/download/sdk-v1.0.0/colxpnd-sdk-1.0.0.tgz
+```
+
+### Developer console API (`/api/developer`)
+
+The console uses wallet sign-in instead of an admin password: the wallet signs a single-use,
+5-minute challenge (SEP-53 digest or raw/sha256 message fallback) and receives an HttpOnly,
+SameSite=Lax session cookie (hashed token stored server-side, 7-day TTL). Mutating routes reject
+cross-origin `Origin` headers and are rate limited.
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| `POST` | `/api/developer/auth/challenge` | Public | Issue a single-use sign-in challenge for a wallet |
+| `POST` | `/api/developer/auth/verify` | Signature | Verify the signed challenge and set the session cookie |
+| `POST` | `/api/developer/auth/logout` | Session | Revoke the session and clear the cookie |
+| `GET` | `/api/developer/session` | Optional | Signed-in wallet, merchant, key history, network config |
+| `POST` | `/api/developer/merchant` | Session | Create a pending merchant for the signed-in wallet; returns one-time `colx_test_` key |
+| `POST` | `/api/developer/merchant/register/prepare` | Session | Prepare an unsigned `register_merchant` transaction |
+| `POST` | `/api/developer/merchant/register/submit` | Session | Submit the wallet-signed transaction and verify the `merchant_registered` event |
+| `POST` | `/api/developer/api-key/rotate` | Session | Rotate/reissue the API key; returns the new key once |
+| `POST` | `/api/developer/api-key/revoke` | Session | Revoke the API key |
+| `GET/POST` | `/api/developer/payments` | Session | List playground payments / create a payment intent once registered |
+| `GET/POST` | `/api/developer/webhooks` | Session | List endpoints and deliveries / create an endpoint |
+| `DELETE` | `/api/developer/webhooks/:id` | Session | Delete an endpoint |
+| `POST` | `/api/developer/webhooks/test` | Session | Deliver a signed `webhook.test` event |
+| `POST` | `/api/developer/webhooks/deliveries/:id/retry` | Session | Retry a delivery |
+
+Self-serve merchant onboarding: creating a merchant leaves it `pending` (its API key cannot
+authenticate yet). The wallet then signs and submits `register_merchant` on the configured adapter;
+only after the backend verifies the `merchant_registered` event in a successful transaction does
+the merchant become `active` and its key usable.
+
 ---
 
 ## Security hardening
@@ -331,12 +397,16 @@ The codebase was hardened in a dedicated pass; details are in [`ARCHITECTURE.md`
 - Intent signatures bind the deployment (`adapter address`) and network (`network_id`), preventing
   cross-deployment or cross-network replay.
 - Merchant registry, settled-order markers, admin-only config, and pause switch.
+- Self-registration: `register_merchant(merchant)` requires `merchant.require_auth()`, rejects
+  registration while paused, and emits `merchant_registered`; admin `set_merchant` can still
+  override or revoke any merchant.
 - Exact order-hash uniqueness per merchant; effects (settled marker) written before the external
   Blend call, with atomic rollback on failure.
 - Validated positive amounts, bounded order ids, expiry checks, and strict zero-arg/no-unknown ops.
 - Storage TTL extension policy for instance config and persistent registry/settled entries, with a
   constructor that is safe under simulation.
-- 13 unit tests pass.
+- 16 unit tests pass, including merchant self-registration, admin revocation of self-registered
+  merchants, and paused-adapter registration rejection.
 
 **Backend**
 
@@ -349,7 +419,14 @@ The codebase was hardened in a dedicated pass; details are in [`ARCHITECTURE.md`
 - Customer wallet binding is atomic on first prepare, preventing wallet race conditions.
 - Merchant API keys are 192-bit random values, stored only as HMAC-SHA256 digests and looked up by
   full digest with a timing-safe comparison (not by the displayed prefix). API keys are never sent
-  to browsers.
+  to browsers; self-serve testnet keys use the `colx_test_` prefix (`colx_live_` outside testnet).
+  Latest key creation/last-used/revocation state is tracked, and keys can be rotated or revoked in
+  the developer console with an append-only `merchant_key_events` audit trail.
+- Developer console sign-in uses single-use, 5-minute wallet challenges (SEP-53 message signing and
+  compatible raw/sha256 fallbacks), server-side hashed session tokens in HttpOnly SameSite=Lax
+  cookies, same-origin enforcement on mutating routes, and rate limits. Self-registration
+  transactions must target the configured adapter with the signed-in wallet as source and
+  authorizer, and the merchant is activated only after the `merchant_registered` event is verified.
 - Idempotency keys are scoped per merchant and operation, expire after 24 hours (expired rows are
   reclaimed), reject body mismatches, and release on failure.
 - Webhook SSRF protection: HTTPS-only (HTTP localhost permitted only outside production), URL
@@ -385,6 +462,7 @@ SQLite.
    - `INTENT_SIGNER_SECRET` (attestor secret), `INTENT_SIGNER_PUBLIC_KEY`
    - `API_SECRET`, `WEBHOOK_SIGNING_SECRET` (>= 32 random characters each)
    - `DEMO_MERCHANT_WALLET`, `DEMO_MERCHANT_API_KEY`, `DEMO_MERCHANT_NAME`
+   - `DEMO_MERCHANT_REGISTRATION_TX` (optional; verified `register_merchant` tx for the demo wallet)
 4. Keep **one replica** (SQLite and the in-memory rate limiter are single-instance by design).
 5. The start command runs `node scripts/migrate.mjs && next start`; health check is `/api/health`.
 6. After the first deploy, run the idempotent seed once from a Railway shell or locally against the
@@ -436,16 +514,27 @@ secret. Rotating the attestor requires `set_attestor` on the adapter (admin) and
 ```bash
 npx tsc --noEmit          # type-check
 npm run build             # SDK + Next.js production build
-npm run test              # 38 backend security/unit tests
-npm run test:contracts    # 13 Soroban unit tests
+npm run test              # 59 backend security/unit tests
+npm run test:contracts    # 16 Soroban unit tests
 npm run dev               # exercise UI and API locally
 ```
 
 Verified in this workspace:
 
-- Contract: `cargo test` 13/13 passing; WASM `3f24d14c…` deployed to testnet.
-- Backend: `tsc --noEmit` clean; `npm run build` succeeds; `npm test` 38/38 passing (amount bounds,
-  intent message layout/signature binding, input validation, SSRF URL blocking).
+- Contract: `cargo test` 16/16 passing; WASM `8c075f49…` deployed to testnet at
+  `CBTMWD2MPOJFQB35OFT2C4EFVNT34OORV4PXGGWN2SVDMGAG2GHA4ILT`, including `register_merchant`.
+- Backend: `tsc --noEmit` clean; `npm run build` succeeds; `npm test` 59/59 passing (amount bounds,
+  intent message layout/signature binding, input validation, SSRF URL blocking, wallet SEP-53
+  challenge verification/replay/expiry, session cookies, key lifecycle audit events,
+  registration transaction matching).
+- Local developer-console end-to-end probe passed: challenge/verify (SEP-53 + fallback, wrong
+  signer, cross-origin, replay), merchant creation, one-time key, Friendbot funding, signed
+  `register_merchant` submission and event verification, playground payment + hosted checkout,
+  webhook HMAC delivery/test/retry/SSRF rejection/delete, key rotate/revoke/reissue, logout
+  revocation.
+- Responsive audit passed with zero horizontal overflow across 9 viewport widths (320-1440 px)
+  and 12 routes including `/developer`, `/developers`, `/merchant`, store/cart/checkout, hosted
+  payment, `/borrow`, and `/repay`.
 - End-to-end testnet proofs: borrow-and-pay tx `162f6ce6…` (payment marked `paid`, merchant
   received 5 USDC) and quick-borrow tx `e5e09d05…`.
 - Security checks: 25 checks covering health, security headers, wallet validation, auth failures,

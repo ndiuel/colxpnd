@@ -16,7 +16,8 @@ export type TxKind =
   | 'repay'
   | 'withdraw_collateral'
   | 'repay_and_withdraw'
-  | 'usdc_transfer';
+  | 'usdc_transfer'
+  | 'register_merchant';
 
 const BASE_FEE = '100000';
 const TX_TIMEOUT_SECONDS = 180;
@@ -41,6 +42,10 @@ function adapterContract(): Contract {
   const c = getConfig();
   if (!c.adapterAddress) throw new ApiError(500, 'config_error', 'Adapter contract address is not configured.');
   return new Contract(c.adapterAddress);
+}
+
+export function buildRegisterMerchantOperation(merchant: string): xdr.Operation {
+  return adapterContract().call('register_merchant', addr(merchant));
 }
 
 export function buildQuickBorrowOperation(params: {

@@ -5,7 +5,7 @@ async function main() {
   const { getConfig } = await import('../src/lib/config');
   const { ensureDemoMerchant, getMerchantById } = await import('../src/lib/services/merchants');
   const { getDb } = await import('../src/lib/db/client');
-  const { appSettings, webhookEndpoints } = await import('../src/lib/db/schema');
+  const { appSettings, merchants, webhookEndpoints } = await import('../src/lib/db/schema');
   const { createWebhookEndpoint } = await import('../src/lib/services/webhooks');
   const { eq, and } = await import('drizzle-orm');
 
@@ -13,6 +13,16 @@ async function main() {
   const merchant = ensureDemoMerchant();
   const db = getDb();
   const now = Date.now();
+
+  // Demo merchant self-registration metadata. The seeded demo merchant is registered
+  // on the configured adapter; record the verified registration transaction when supplied.
+  const demoRegistrationTx = (process.env.DEMO_MERCHANT_REGISTRATION_TX || '').trim().toLowerCase();
+  if (/^[0-9a-f]{64}$/.test(demoRegistrationTx) && !merchant.onChainRegisteredAt) {
+    db.update(merchants)
+      .set({ status: 'active', onChainRegisteredAt: now, registrationTxHash: demoRegistrationTx, updatedAt: now })
+      .where(eq(merchants.id, merchant.id))
+      .run();
+  }
 
   db.insert(appSettings)
     .values({ key: 'seeded_at', value: new Date(now).toISOString(), updatedAt: now })

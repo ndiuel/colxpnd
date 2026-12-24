@@ -8,6 +8,13 @@
       "when": 1797854226231,
       "tag": "0000_eager_longshot",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798132106329,
+      "tag": "0001_developer_console",
+      "breakpoints": true
     }
   ]
 }

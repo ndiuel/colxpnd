@@ -25,8 +25,10 @@ export function HostedPayment({ payment }: { payment: PublicPaymentIntent }) {
             This checkout page was created from a COLXPND payment intent. Choose how to pay, connect your own wallet, and sign the transaction yourself.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-2 text-xs font-bold text-muted">
-          <LockKeyhole className="h-4 w-4 text-ok" /> Non-custodial
+        <div className="flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2 text-xs font-bold text-muted sm:rounded-full">
+          <span className="inline-flex items-center gap-2">
+            <LockKeyhole className="h-4 w-4 shrink-0 text-ok" /> Non-custodial
+          </span>
           <CopyButton value={payment.checkoutUrl} label="Copy pay link" />
         </div>
       </div>
@@ -79,32 +81,32 @@ export function HostedPayment({ payment }: { payment: PublicPaymentIntent }) {
         <div className="space-y-4">
           <Card className="p-5 sm:p-6">
             <div className="label">Order summary</div>
-            <div className="mt-3 flex items-start justify-between gap-4">
-              <div>
-                <div className="text-2xl font-extrabold">{payment.merchant.name}</div>
-                <div className="mt-0.5 text-sm font-semibold text-muted">Order {payment.orderId}</div>
+            <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="break-words text-2xl font-extrabold">{payment.merchant.name}</div>
+                <div className="mt-0.5 break-all text-sm font-semibold text-muted">Order {payment.orderId}</div>
               </div>
-              <div className="text-right">
+              <div className="shrink-0 text-right">
                 <div className="text-3xl font-extrabold tnum">{payment.amount} <span className="text-sm font-bold text-muted">USDC</span></div>
                 <div className="text-xs font-semibold text-muted">≈ {formatUsd(Number(payment.amount))}</div>
               </div>
             </div>
             {payment.description && <p className="mt-3 text-sm font-medium text-muted">{payment.description}</p>}
             <div className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-muted">Payment intent</span>
-                <span className="font-mono text-xs font-semibold text-ink-soft">{payment.id}</span>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="shrink-0 font-semibold text-muted">Payment intent</span>
+                <span className="min-w-0 break-all font-mono text-xs font-semibold text-ink-soft">{payment.id}</span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-muted">Expires</span>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="shrink-0 font-semibold text-muted">Expires</span>
                 <span className="inline-flex items-center gap-1.5 font-bold text-ink-soft">
                   <Clock className="h-3.5 w-3.5" /> {new Date(payment.expiresAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-muted">Settlement</span>
-                <span className="inline-flex items-center gap-1.5 font-bold text-ok">
-                  <ShieldCheck className="h-3.5 w-3.5" /> Adapter + USDC verified on-chain
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="shrink-0 font-semibold text-muted">Settlement</span>
+                <span className="inline-flex items-center gap-1.5 text-right font-bold text-ok">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" /> Adapter + USDC verified on-chain
                 </span>
               </div>
             </div>
