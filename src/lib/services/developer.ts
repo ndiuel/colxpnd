@@ -140,9 +140,9 @@ function decodeSignature(raw: string): Buffer {
 
 /**
  * Wallets following SEP-53 sign SHA-256("Stellar Signed Message:\n" + message).
- * We also accept a raw-message or SHA-256(message) signature for wallets that
- * expose a lower-level signMessage primitive. Only our stored, single-use
- * challenge message is ever accepted.
+ * Albedo signs SHA-256(pubkey + ":" + message). We also accept a raw-message or
+ * SHA-256(message) signature for wallets that expose a lower-level signMessage
+ * primitive. Only our stored, single-use challenge message is ever accepted.
  */
 export function verifyWalletMessageSignature(walletAddress: string, message: string, rawSignature: string): boolean {
   let keypair: Keypair;
@@ -162,6 +162,7 @@ export function verifyWalletMessageSignature(walletAddress: string, message: str
   digest.update(message, 'utf8');
   const candidates = [
     digest.digest(),
+    crypto.createHash('sha256').update(`${walletAddress}:${message}`, 'utf8').digest(),
     Buffer.from(message, 'utf8'),
     crypto.createHash('sha256').update(message, 'utf8').digest(),
   ];

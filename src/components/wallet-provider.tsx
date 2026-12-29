@@ -1,7 +1,8 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Networks, StellarWalletsKit } from '@creit.tech/stellar-wallets-kit';
+import albedo from '@albedo-link/intent';
+import { KitEventType, Networks, StellarWalletsKit } from '@creit.tech/stellar-wallets-kit';
 import { defaultModules } from '@creit.tech/stellar-wallets-kit/modules/utils';
 
 interface WalletContextValue {
@@ -18,6 +19,7 @@ interface WalletContextValue {
 
 const WalletContext = createContext<WalletContextValue | null>(null);
 let kitInitialized = false;
+let selectedWalletId: string | null = null;
 
 function friendlyWalletError(err: unknown): string {
   const raw =
@@ -25,10 +27,19 @@ function friendlyWalletError(err: unknown): string {
   if (/user (declined|rejected)|denied|rejected/i.test(raw)) return 'Request was declined in your wallet.';
   if (/not installed|not available|not found/i.test(raw)) return 'That wallet is not available in this browser. Try another wallet or install Freighter.';
   if (/does not support.*signMessage|not support.*signMessage/i.test(raw)) {
-    return 'This wallet does not support sign-in message signing. Choose a wallet that supports SEP-53 message signing, such as Freighter, xBull or Lobstr.';
+    return 'This wallet does not support sign-in message signing. Choose a wallet that supports sign-in message signing, such as Albedo, Freighter, xBull or Lobstr.';
   }
   if (/network/i.test(raw)) return 'Your wallet network does not match Stellar testnet. Switch it to Testnet and try again.';
   return raw || 'Wallet request failed.';
+}
+
+function isAlbedoSelected(): boolean {
+  if (selectedWalletId) return selectedWalletId === 'albedo';
+  try {
+    return window.localStorage.getItem('@StellarWalletsKit/selectedModuleId') === 'albedo';
+  } catch {
+    return false;
+  }
 }
 
 function ensureKit() {
@@ -37,6 +48,9 @@ function ensureKit() {
     modules: defaultModules(),
     network: Networks.TESTNET,
     authModal: { hideUnsupportedWallets: true },
+  });
+  StellarWalletsKit.on(KitEventType.WALLET_SELECTED, (event) => {
+    selectedWalletId = event.payload.id ?? null;
   });
   kitInitialized = true;
 }
@@ -115,6 +129,13 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       if (!address) throw new Error('Connect a Stellar wallet first.');
       ensureKit();
       try {
+        // Albedo signs SHA-256(pubkey + ":" + message), which the backend verifies.
+        // Stellar Wallets Kit exposes Albedo for transactions but not for SEP-43 message signing.
+        if (isAlbedoSelected()) {
+          const result = await albedo.signMessage({ message, pubkey: address });
+          if (!result?.message_signature) throw new Error('Wallet did not return a message signature.');
+          return result.message_signature;
+        }
         const result = await StellarWalletsKit.signMessage(message, {
           address,
           networkPassphrase: networkPassphrase || Networks.TESTNET,

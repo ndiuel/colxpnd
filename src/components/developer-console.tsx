@@ -694,9 +694,9 @@ export function DeveloperConsole() {
               {authError && <Alert tone="danger">{authError}</Alert>}
 
               <div className="surface-note leading-relaxed">
-                Your wallet signs a one-time COLXPND challenge (SEP-53 style). COLXPND verifies the signature
-                and issues an HttpOnly session cookie; it never sees or stores your secret key. Freighter, xBull
-                and Lobstr support message signing — some wallets do not.
+                Your wallet signs a one-time COLXPND challenge (SEP-53 style, with native Albedo message
+                signing). COLXPND verifies the signature and issues an HttpOnly session cookie; it never
+                sees or stores your secret key. Albedo, Freighter, xBull and Lobstr support sign-in.
               </div>
             </div>
           </Card>

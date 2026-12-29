@@ -85,6 +85,17 @@ describe('wallet message signature verification', () => {
     expect(modDeveloper.verifyWalletMessageSignature(wallet, message, shaSig.toString('base64'))).toBe(true);
   });
 
+  it('accepts Albedo message signatures bound to the wallet address', () => {
+    const digest = crypto.createHash('sha256').update(`${wallet}:${message}`, 'utf8').digest();
+    const albedoSig = Buffer.from(kp.sign(digest));
+    expect(modDeveloper.verifyWalletMessageSignature(wallet, message, albedoSig.toString('hex'))).toBe(true);
+
+    // An Albedo signature for the same text signed as a different wallet must not verify.
+    const otherDigest = crypto.createHash('sha256').update(`${other.publicKey()}:${message}`, 'utf8').digest();
+    const otherAlbedoSig = Buffer.from(other.sign(otherDigest)).toString('hex');
+    expect(modDeveloper.verifyWalletMessageSignature(wallet, message, otherAlbedoSig)).toBe(false);
+  });
+
   it('rejects a signature from another key and malformed signatures', () => {
     const digest = crypto
       .createHash('sha256')
