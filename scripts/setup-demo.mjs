@@ -24,9 +24,13 @@ function randomHex(bytes) {
   return crypto.randomBytes(bytes).toString('hex');
 }
 
+function normalizeEol(text) {
+  return text.replace(/\r\n?/g, '\n');
+}
+
 function readEnvText(text) {
   const values = {};
-  for (const rawLine of text.split(/\r?\n/)) {
+  for (const rawLine of normalizeEol(text).split('\n')) {
     const line = rawLine.trim();
     if (!line || line.startsWith('#')) continue;
     const eq = line.indexOf('=');
@@ -45,9 +49,10 @@ function readEnvText(text) {
 }
 
 function setEnvValue(text, key, value) {
-  const pattern = new RegExp(`^\\s*${key}\\s*=.*$`, 'm');
-  if (pattern.test(text)) return text.replace(pattern, `${key}=${value}`);
-  return `${text.replace(/\s*$/, '')}\n${key}=${value}\n`;
+  const normalized = normalizeEol(text);
+  const pattern = new RegExp(`^${key}=.*$`, 'm');
+  if (pattern.test(normalized)) return normalized.replace(pattern, `${key}=${value}`);
+  return `${normalized.replace(/\s*$/, '')}\n${key}=${value}\n`;
 }
 
 function needsSecret(value) {
@@ -63,7 +68,7 @@ if (!fs.existsSync(envFile)) {
     console.error('[colxpnd] Missing .env.example — cannot create local .env.local.');
     process.exit(1);
   }
-  let text = fs.readFileSync(exampleFile, 'utf8');
+  let text = normalizeEol(fs.readFileSync(exampleFile, 'utf8'));
   const values = readEnvText(text);
   if (needsSecret(values.API_SECRET)) text = setEnvValue(text, 'API_SECRET', randomHex(32));
   if (needsSecret(values.WEBHOOK_SIGNING_SECRET)) text = setEnvValue(text, 'WEBHOOK_SIGNING_SECRET', randomHex(32));
@@ -75,7 +80,7 @@ if (!fs.existsSync(envFile)) {
   fs.writeFileSync(envFile, text.endsWith('\n') ? text : `${text}\n`, { encoding: 'utf8', mode: 0o600 });
   console.log(`[colxpnd] created ${path.basename(envFile)} with local development defaults (gitignored)`);
 } else {
-  let text = fs.readFileSync(envFile, 'utf8');
+  let text = normalizeEol(fs.readFileSync(envFile, 'utf8'));
   const values = readEnvText(text);
   const updates = [];
   if (needsSecret(values.API_SECRET)) {
@@ -131,7 +136,7 @@ runNode(
   'seed',
 );
 
-if (!envValues.INTENT_SIGNER_SECRET) {
+if (!childEnv.INTENT_SIGNER_SECRET) {
   console.log(
     '[colxpnd] note: INTENT_SIGNER_SECRET is blank. Local UI, wallet flows, SDK, and developer console work; ' +
       'full attestor-signed Borrow & Pay checkout is live at the deployed app (or can be tested with your own ' +

@@ -168,13 +168,14 @@ payment `paid`.
 
 ## Build and test
 
-Rust/Soroban toolchain is expected inside WSL (Ubuntu) with `cargo` in `~/.cargo/bin`.
+Rust with the Soroban/WASM target is required for contract tests and builds. On Windows, use
+WSL (Ubuntu) with `cargo` in `~/.cargo/bin`; on Linux/macOS, use your local Rust toolchain.
 
 ```bash
-# From repo root (runs cargo test in WSL)
+# From repo root (runs scripts/test-contracts.sh via bash; on Windows use WSL)
 npm run test:contracts
 
-# Or directly in WSL
+# Or directly
 cd contracts/colxpnd-adapter
 cargo test
 cargo build --target wasm32v1-none --release

@@ -46,7 +46,9 @@ npm install
 npm run demo
 ```
 
-`npm run demo` is the one command that starts the local demo. It:
+Dependencies ship prebuilt native binaries and the repo `.npmrc` skips dependency install
+scripts, so `npm install` does not require a C++ toolchain. `npm run demo` is the one command
+that starts the local demo. It:
 
 1. creates a gitignored `.env.local` from `.env.example` if needed, filling random local
    development values for `API_SECRET`, `WEBHOOK_SIGNING_SECRET`, and `DEMO_MERCHANT_API_KEY`
