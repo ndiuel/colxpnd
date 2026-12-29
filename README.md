@@ -57,9 +57,11 @@ testnet only until those steps are completed.
 Browsable without a wallet: the **demo store** (`/store`), **merchant dashboard** (`/merchant`),
 and **developer docs** (`/developers`).
 
-To try the wallet flows you need a Stellar **testnet** wallet supported by Stellar Wallets Kit (for
-example the Freighter browser extension, switched to Testnet). COLXPND never asks for a seed
-phrase or private key; it prepares unsigned transactions and your wallet signs them.
+To try the wallet flows you need a Stellar **testnet** wallet supported by Stellar Wallets Kit.
+**Albedo** is a web wallet that works in the browser with no extension required (choose **Albedo**
+in the connect sheet); Freighter and other Stellar Wallets Kit wallets switched to Testnet also
+work. COLXPND never asks for a seed phrase or private key; it prepares unsigned transactions and
+your wallet signs them.
 
 1. **Connect + activate (about 20 s).** Open the app → **Connect wallet** → choose your wallet.
    On the dashboard use **Fund with Friendbot** (free testnet XLM) and **Enable USDC** (one-time
@@ -87,8 +89,10 @@ phrase or private key; it prepares unsigned transactions and your wallet signs t
    `colx_test_` API key for the payment playground and webhooks. Rotate or revoke the key at any
    time; every key event is recorded.
 
-Presenting or recording a demo? [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md) has a 2:45–3:15 demo video
-script, shot list, and backup transaction proofs.
+Presenting or recording a demo? [`DEMO_SCRIPT.md`](./DEMO_SCRIPT.md) has the 3:54 demo video
+script, shot list, and backup transaction proofs. The rendered cut is in
+[`demo/COLXPND-demo.mp4`](./demo/COLXPND-demo.mp4) with captions in
+[`demo/COLXPND-demo.srt`](./demo/COLXPND-demo.srt).
 
 ---
 
@@ -125,8 +129,10 @@ Current adapter deployment (`CBTMWD2MPOJFQB35OFT2C4EFVNT34OORV4PXGGWN2SVDMGAG2GH
 
 | Flow | Transaction | Ledger | Result |
 |---|---|---|---|
+| Self-serve merchant registration via developer console (`register_merchant`, Albedo web wallet, merchant `Orbital Goods Co.`) | [`6fb6e2165ed81c3dd4b3e65f5a1fda9fbf34443043a8163bc8b5a0e87a3fa2d3`](https://stellar.expert/explorer/testnet/tx/6fb6e2165ed81c3dd4b3e65f5a1fda9fbf34443043a8163bc8b5a0e87a3fa2d3) | 6504057 | Wallet-signed `register_merchant`; `merchant_registered` event verified; merchant activated; playground payment and signed webhook test delivered HTTP 200 |
+| Borrow & Pay checkout in demo store (real Albedo web-wallet signature, 34 USDC, order `NSC-MY8MD3H2-5CED22`) | [`c694832b15f9949a993d48c620f512cc311f36c01e394fcabcd0ccdce3a0878f`](https://stellar.expert/explorer/testnet/tx/c694832b15f9949a993d48c620f512cc311f36c01e394fcabcd0ccdce3a0878f) | 6503977 | Albedo-signed `borrow_and_pay`; adapter `borrow_pay` event + exact 34 USDC transfer to merchant verified; payment `pi_9fc2b3dd3b73a8b7b4f89166` `paid`; order marked paid; signed `payment.paid` webhook delivered HTTP 200 |
 | Self-serve merchant registration (`register_merchant`, demo merchant wallet) | [`409c846c440e3a2097727169a1d2044a6873105bed6bb6e15efb8ea7ebab600d`](https://stellar.expert/explorer/testnet/tx/409c846c440e3a2097727169a1d2044a6873105bed6bb6e15efb8ea7ebab600d) | 6421647 | Wallet-signed `register_merchant`; `merchant_registered` event verified; demo merchant activated |
-| Borrow & Pay via `@colxpnd/sdk` + hosted checkout link (0.50 USDC against existing XLM collateral) | [`161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18`](https://stellar.expert/explorer/testnet/tx/161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18) | 6495366 | SDK-prepared, wallet-signed, SDK-submitted; adapter `borrow_pay` event + exact USDC transfer to merchant verified; payment `paid`; signed `payment.paid` webhook delivered HTTP 200 |
+| Earlier Borrow & Pay via `@colxpnd/sdk` + hosted checkout link (0.50 USDC against existing XLM collateral) | [`161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18`](https://stellar.expert/explorer/testnet/tx/161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18) | 6495366 | SDK-prepared, wallet-signed, SDK-submitted; adapter `borrow_pay` event + exact USDC transfer to merchant verified; payment `paid`; signed `payment.paid` webhook delivered HTTP 200 |
 
 Earlier hardened adapter deployment (`CBUAIQIF...`, replaced by the current deployment):
 
@@ -283,8 +289,9 @@ can run without runtime secrets.
 
 1. Merchant opens `/developer` and connects their Stellar wallet (no admin approval or seed phrase).
 2. Signing in: the backend issues a single-use, 5-minute challenge; the wallet signs it (SEP-53
-   message signing, with raw/sha256 fallbacks); the backend verifies it and sets an HttpOnly
-   session cookie whose token hash is stored in `developer_sessions`.
+   message signing, Albedo's native `sha256(wallet + ":" + message)` digest, or raw/sha256
+   fallbacks); the backend verifies it and sets an HttpOnly session cookie whose token hash is
+   stored in `developer_sessions`.
 3. The merchant creates their account bound to that settlement wallet and receives a one-time
    `colx_test_` API key (only its HMAC digest is stored).
 4. After funding the wallet on testnet if needed, the merchant signs the prepared
@@ -523,7 +530,7 @@ secret. Rotating the attestor requires `set_attestor` on the adapter (admin) and
 ```bash
 npx tsc --noEmit          # type-check
 npm run build             # SDK + Next.js production build
-npm run test              # 59 backend security/unit tests
+npm run test              # 60 backend security/unit tests
 npm run test:contracts    # 16 Soroban unit tests
 npm run dev               # exercise UI and API locally
 ```
@@ -532,10 +539,16 @@ Verified in this workspace:
 
 - Contract: `cargo test` 16/16 passing; WASM `8c075f49…` deployed to testnet at
   `CBTMWD2MPOJFQB35OFT2C4EFVNT34OORV4PXGGWN2SVDMGAG2GHA4ILT`, including `register_merchant`.
-- Backend: `tsc --noEmit` clean; `npm run build` succeeds; `npm test` 59/59 passing (amount bounds,
-  intent message layout/signature binding, input validation, SSRF URL blocking, wallet SEP-53
-  challenge verification/replay/expiry, session cookies, key lifecycle audit events,
+- Backend: `tsc --noEmit` clean; `npm run build` succeeds; `npm test` 60/60 passing (amount bounds,
+  intent message layout/signature binding, input validation, SSRF URL blocking, wallet SEP-53 /
+  Albedo digest challenge verification/replay/expiry, session cookies, key lifecycle audit events,
   registration transaction matching).
+- Live Albedo web-wallet E2E on production: connected without a browser extension, signed the
+  single-use console challenge, created merchant `Orbital Goods Co.` (`mer_f98689e9b37533d64de5`)
+  with a masked one-time key, signed `register_merchant` tx `6fb6e216…` (ledger 6504057), created
+  a playground hosted payment intent, and delivered a signed test webhook (HTTP 200). Also signed
+  Borrow & Pay checkout tx `c694832b…` (ledger 6503977, 34 USDC, payment
+  `pi_9fc2b3dd3b73a8b7b4f89166`) in the demo store.
 - Local developer-console end-to-end probe passed: challenge/verify (SEP-53 + fallback, wrong
   signer, cross-origin, replay), merchant creation, one-time key, Friendbot funding, signed
   `register_merchant` submission and event verification, playground payment + hosted checkout,

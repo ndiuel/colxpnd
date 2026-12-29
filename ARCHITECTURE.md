@@ -289,8 +289,9 @@ pending/processing ── expiresAt passed ──> expired (stale sweep)
 - **Developer console auth:** `POST /api/developer/auth/challenge` issues a random nonce message
   bound to the configured domain and wallet with a 5-minute TTL. `POST /api/developer/auth/verify`
   accepts base64/hex 64-byte Ed25519 signatures over the SEP-53 digest
-  `SHA-256("Stellar Signed Message:\n" + message)`, or fallbacks over `SHA-256(message)` / raw
-  message for wallets exposing lower-level signing. Challenges are wallet-bound and single-use
+  `SHA-256("Stellar Signed Message:\n" + message)`, Albedo's web-wallet digest
+  `SHA-256(wallet + ":" + message)`, or fallbacks over `SHA-256(message)` / raw message for
+  wallets exposing lower-level signing. Challenges are wallet-bound and single-use
   (conditional update on `used_at`), so replays fail. Success creates a 32-byte session token;
   only its SHA-256 hash is stored (`developer_sessions`), sent as an HttpOnly, SameSite=Lax,
   `Secure` (HTTPS/production) cookie for 7 days. Logout revokes the session row. Mutating console
@@ -439,10 +440,11 @@ Railway project
 
 - `npm run test:contracts` — 16/16 contract tests pass (WSL + Rust/Soroban), including
   self-registration, admin revocation, and paused registration rejection.
-- `npm test` — 59/59 backend Vitest tests pass (amount/i128 bounds, V2 intent byte layout and
-  binding, order hash, input schemas, production SSRF URL blocking, SEP-53/signature fallback
-  verification, challenge replay/expiry/wrong-wallet rejection, session cookies/revocation,
-  same-origin checks, key lifecycle audit events, registration transaction matching).
+- `npm test` — 60/60 backend Vitest tests pass (amount/i128 bounds, V2 intent byte layout and
+  binding, order hash, input schemas, production SSRF URL blocking, SEP-53 / Albedo digest /
+  signature fallback verification, challenge replay/expiry/wrong-wallet rejection, session
+  cookies/revocation, same-origin checks, key lifecycle audit events, registration transaction
+  matching).
 - Local developer console E2E probe passed (challenge/verify, cookie, merchant creation, signed
   `register_merchant` submission on the new adapter, playground payment, hosted checkout, signed
   webhook test/retry, key rotate/revoke/reissue, logout) and responsive audit passed across

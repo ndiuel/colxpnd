@@ -1,17 +1,19 @@
 # COLXPND - Demo Video Script
 
-- **Rendered length:** 3:19 (198.7 s)
+- **Rendered length:** 3:54 (234.4 s)
 - **Format:** screen recording with voiceover and designed proof cards, 1080p30, browser at 100% zoom
 - **Live app:** https://colxpnd-production.up.railway.app
 
-> **Rendered cut:** `demo/COLXPND-demo.mp4` - 3:19, 1080p30, natural US English male narration,
+> **Rendered cut:** `demo/COLXPND-demo.mp4` - 3:54, 1080p30, natural US English male narration,
 > with captions in `demo/COLXPND-demo.srt` and a poster in `demo/COLXPND-demo-poster.jpg`.
 > The chapters below match the rendered video and use the current deployed app, current
-> self-registering adapter, and a fresh testnet Borrow & Pay proof.
+> self-registering adapter, and fresh production proofs signed with the Albedo web wallet
+> (no browser extension required).
 
 > Do not show `.env.local`, API keys, secret keys, or seed phrases on screen. The app never asks
-> for a seed phrase. The rendered cut shows wallet modals without approving a transaction; wallet
-> approval is intentionally manual and non-custodial.
+> for a seed phrase. The recorded wallet confirmations use disposable fresh testnet accounts in
+> Albedo; one-time API key and webhook signing secret values are masked on screen, and no
+> production or demo-merchant secret is used in the recording.
 
 ## Timeline and voiceover
 
@@ -32,41 +34,45 @@ Blend v2 + USDC, self-serve onboarding, and `@colxpnd/sdk` pills.
 > your Blend collateral, and pay a merchant atomically, in a single transaction, from your own
 > wallet. It's live on Stellar testnet today."
 
-### 0:18-0:37 - Non-custodial onboarding
+### 0:18-0:42 - Non-custodial onboarding with Albedo
 
-**Screen:** Borrow page. Hover **Connect wallet**, open the Stellar Wallets Kit wallet sheet, and
-show the supported wallet list. No wallet is connected and no transaction is signed in the
-recording.
+**Screen:** Borrow page. Open **Connect wallet**, show the Stellar Wallets Kit wallet list, choose
+**Albedo**, and confirm the connection in the Albedo web-wallet popup (password field stays
+masked). The app shows the connected wallet and live Blend portfolio (collateral, debt, health
+factor), then hovers **Quick Borrow**.
 
 **Voiceover:**
 > "COLXPND is fully non-custodial. It never sees your seed phrase or private key. Every action is
 > prepared as an unsigned Soroban transaction, and signed in your own wallet through Stellar
-> Wallets Kit. For a new testnet wallet, Friendbot funds testnet XLM, and a one-time trustline
-> enables test USDC."
+> Wallets Kit. Albedo is a web wallet that works right in the browser, with no extension required.
+> For a new testnet wallet, Friendbot funds testnet XLM, and a one-time trustline enables test USDC."
 
-### 0:37-1:03 - Borrow & Pay checkout and live API trace
+### 0:42-1:22 - Borrow & Pay checkout with real Albedo signature
 
 **Screen:** Northstar Supply Co. demo store. Open the Meridian Tumbler, add it to the cart, go to
-cart and checkout, choose **Pay with COLXPND**, and continue to the payment widget. Show the
-hosted pay link and scroll to **Powered by the COLXPND API**, where the live API usage panel shows
-the SDK calls as they happen.
+checkout, connect Albedo, and choose **Pay with COLXPND**. Review the quote, confirm the
+`borrow_and_pay` transaction in the Albedo **Sign transaction** popup, and wait for the verified
+receipt with the on-chain transaction hash and ledger. The checkout traces each live SDK call:
+create, prepare, submit, verify.
 
 **Voiceover:**
 > "Here's the core flow in the Northstar Supply demo store. Add the Meridian Tumbler and check out
-> with Pay with COLXPND. The store calls the live API with the official SDK, and the checkout
-> traces each call: create, prepare, submit, verify. The adapter verifies an attestor-signed order
-> and calls the live Blend v2 pool. Borrowed USDC goes straight to the merchant, atomically. No
-> USDC touches my wallet."
+> with Pay with COLXPND. Connect Albedo and confirm the payment in your wallet. The store calls the
+> live API with the official SDK, and the checkout traces each call: create, prepare, submit,
+> verify. Every quote is simulated against live pool state before anything is signed. The adapter
+> verifies an attestor-signed order and calls the live Blend v2 pool. Borrowed USDC goes straight
+> to the merchant, atomically. No USDC touches my wallet. When the transaction confirms, the order
+> page verifies the on-chain receipt and shows the ledger number."
 
-**On-screen note:** The recorded widget is the real prepared flow up to wallet connection; the
-on-chain transaction shown next was completed with a real testnet wallet signature.
+**On-screen result:** Order `NSC-MY8MD3H2-5CED22`, payment `pi_9fc2b3dd3b73a8b7b4f89166`, 34 USDC,
+tx `c694832b15f9949a993d48c620f512cc311f36c01e394fcabcd0ccdce3a0878f`, ledger `6503977`.
 
-### 1:03-1:24 - One atomic transaction (fresh proof)
+### 1:22-1:42 - One atomic transaction (fresh proof)
 
 **Screen:** Designed proof card for the current adapter:
-- Transaction: `161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18`
-- Ledger: `6495366`
-- Borrowed: `0.50 USDC`; merchant received: `+0.50 USDC`; status: `PAID`
+- Transaction: `c694832b15f9949a993d48c620f512cc311f36c01e394fcabcd0ccdce3a0878f`
+- Ledger: `6503977`
+- Borrowed: `34.00 USDC`; merchant received: `+34.00 USDC`; status: `PAID`
 - Verification checklist animates in: adapter `borrow_pay` event, exact USDC transfer to merchant,
   order marked paid on-chain, signed `payment.paid` webhook delivered HTTP 200.
 - Right side illustrates one atomic transaction: collateral in Blend -> live Blend v2 pool ->
@@ -75,10 +81,10 @@ on-chain transaction shown next was completed with a real testnet wallet signatu
 **Voiceover:**
 > "An order is marked paid only after COLXPND verifies the adapter's borrow and pay event, and the
 > exact USDC transfer to the merchant, on chain. Here is a real testnet transaction through the
-> current adapter: one ledger, one atomic borrow and payment, and the signed `payment.paid` webhook
+> current adapter: one ledger, one atomic borrow and payment, and the signed payment.paid webhook
 > delivered with HTTP 200."
 
-### 1:24-1:45 - Full borrowing lifecycle
+### 1:42-2:03 - Full borrowing lifecycle
 
 **Screen:** Designed lifecycle proof card with four verified testnet transactions: Quick Borrow,
 Repay, Withdraw collateral, and atomic Repay + Withdraw. Each card shows the action, amount, hash,
@@ -90,7 +96,7 @@ and ledger.
 > collateral after repayment, and can repay, withdraw, or do both atomically. Every flow is
 > verified end to end with real wallet-signed transactions."
 
-### 1:45-2:09 - Merchant dashboard, hosted checkout and signed webhooks
+### 2:03-2:27 - Merchant dashboard, hosted checkout and signed webhooks
 
 **Screen:** Merchant dashboard: settlement totals and payments table with hosted pay links and
 on-chain verification. Open a hosted `/pay/...` checkout page ("Pay Northstar Supply Co."), then
@@ -99,38 +105,41 @@ return to the dashboard and scroll to signed event delivery (`payment.paid`, HTT
 **Voiceover:**
 > "This is the merchant side. The dashboard shows payments, orders, settlement totals, hosted pay
 > links, and live on-chain verification. Every payment intent also gets a hosted checkout page
-> with no integration code. When a payment is confirmed, COLXPND sends a signed `payment.paid`
+> with no integration code. When a payment is confirmed, COLXPND sends a signed payment.paid
 > webhook using HMAC-SHA256, and failed deliveries can be retried."
 
-### 2:09-2:22 - Self-serve merchant onboarding: wallet sign-in
+### 2:27-2:46 - Self-serve merchant onboarding: Albedo connect and sign-in
 
-**Screen:** Developer console at `/developer` as a guest: "Merchant developer console", "Sign in
-with your wallet" card, and the three onboarding steps. Open the wallet sheet to show the wallet
-choices.
+**Screen:** Developer console at `/developer`: open the wallet sheet, connect **Albedo** in the
+web-wallet popup, then sign the single-use challenge in the Albedo **Sign text message** popup to
+create the HttpOnly session.
 
 **Voiceover:**
-> "Merchants can onboard themselves. The developer console signs you in with your own wallet: one
-> single-use challenge, signed with SEP-53, and an HttpOnly session cookie. No admin approval
-> required."
+> "Merchants can onboard themselves. Open the developer console, connect Albedo, a web wallet that
+> needs no extension, or any supported Stellar wallet, and sign a single-use challenge. COLXPND
+> verifies the signature and sets an HttpOnly session cookie, with no admin approval required."
 
-### 2:22-2:44 - Developer console: merchant, keys, playground and webhooks
+### 2:46-3:20 - Developer console: merchant, keys, playground and webhooks
 
-**Screen:** Authenticated developer console for the demo merchant:
-- "Build on COLXPND", on-chain registered merchant card and settlement wallet
-- "Merchant key lifecycle" with key prefix, status, rotate/revoke controls, and audit section
-- "Create a test payment" playground and recent payment intents with hosted checkout links
-- "Endpoints, test events & deliveries" with signed webhook endpoints and delivered `payment.paid`
-  events (HTTP 200, retry action)
-
-No key is created, rotated, or revoked during the recording, and no secret is revealed.
+**Screen:** Authenticated developer console for a fresh merchant (`Orbital Goods Co.`):
+- create the merchant account bound to the connected settlement wallet; reveal the one-time
+  `colx_test_` API key (masked on screen) and dismiss it
+- sign the `register_merchant` transaction in the Albedo web-wallet popup; console shows
+  **Wallet registered.** and **On-chain registered** with the transaction hash
+- **Merchant key lifecycle** with key prefix, status, rotate/revoke controls, and key history
+- **Create a test payment** playground creating a hosted checkout intent, then recent intents
+- add an HTTPS webhook endpoint, send a signed test event, and show the delivered delivery with
+  **HTTP 200**; the one-time webhook signing secret is masked on screen
 
 **Voiceover:**
 > "From there, create a merchant account bound to your settlement wallet and receive a one-time API
-> key stored only as an HMAC hash. Your wallet authorizes `register_merchant` on chain, and COLXPND
-> verifies the `merchant_registered` event before activating payments. The console also manages key
-> rotation, a checkout playground, and signed webhook tests."
+> key stored only as an HMAC hash. Your wallet authorizes register_merchant on chain with one
+> signed transaction, and COLXPND verifies the merchant_registered event before activating
+> payments. Then open the playground to create a hosted checkout intent, and add an HTTPS webhook
+> endpoint to send a signed test event. The console also manages key rotation. Webhook deliveries
+> are signed with HMAC, record the HTTP response, and can be retried."
 
-### 2:44-3:09 - Developer API and SDK
+### 3:20-3:44 - Developer API and SDK
 
 **Screen:** Developer docs at `/developers`: "Borrowing and checkout as an API.", transaction flow
 diagram, quickstart, `@colxpnd/sdk` section with the `sdk-v1.0.0` GitHub release install, endpoints
@@ -139,11 +148,11 @@ and the "An API key can never move a user's funds." security panel.
 
 **Voiceover:**
 > "For developers, everything is exposed as a typed REST API and the official COLXPND SDK, now
-> installed from the `sdk-v1.0.0` GitHub release. Create payment intents, prepare transactions,
+> installed from the sdk-v1.0.0 GitHub release. Create payment intents, prepare transactions,
 > repay and withdraw quotes, and manage webhooks. The backend adds SEP-53 sessions, same-origin
 > checks, SSRF-safe webhooks, and rate limits."
 
-### 3:09-3:19 - Close
+### 3:44-3:54 - Close
 
 **Screen:** Designed end card: "Hold more. Do more.", live URL, live-on-testnet line, links to
 GitHub source, `/developers` docs, `/developer` console, and the `sdk-v1.0.0` release.
@@ -156,13 +165,23 @@ GitHub source, `/developers` docs, `/developer` console, and the `sdk-v1.0.0` re
 
 Current adapter: `CBTMWD2MPOJFQB35OFT2C4EFVNT34OORV4PXGGWN2SVDMGAG2GHA4ILT`
 
-- **Borrow & Pay (fresh, current adapter):**
+- **Borrow & Pay checkout in the demo store (real Albedo web-wallet signature, current adapter):**
+  `c694832b15f9949a993d48c620f512cc311f36c01e394fcabcd0ccdce3a0878f` (ledger `6503977`) -
+  34 test USDC, order `NSC-MY8MD3H2-5CED22`, payment `pi_9fc2b3dd3b73a8b7b4f89166` marked `paid`,
+  signed `payment.paid` webhook delivered HTTP 200.
+- **Self-serve merchant registration via the developer console (Albedo, fresh merchant
+  `Orbital Goods Co.`, `mer_f98689e9b37533d64de5`):**
+  `6fb6e2165ed81c3dd4b3e65f5a1fda9fbf34443043a8163bc8b5a0e87a3fa2d3` (ledger `6504057`) -
+  wallet-signed `register_merchant`, `merchant_registered` event verified, merchant activated,
+  playground payment `pi_38d1bf013d29b538a0ea1b7a` / order `PLAY-8MKOJS` created (25 USDC), signed
+  webhook test delivered HTTP 200.
+- **Earlier demo merchant self-registration (`register_merchant`):**
+  `409c846c440e3a2097727169a1d2044a6873105bed6bb6e15efb8ea7ebab600d` (ledger `6421647`) -
+  wallet-signed registration, `merchant_registered` event verified.
+- **Earlier Borrow & Pay via `@colxpnd/sdk`:**
   `161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18` (ledger `6495366`) -
   0.50 test USDC, payment `pi_90cbf467eee269d8465ddbdb` marked `paid`, signed `payment.paid`
   webhook delivered HTTP 200.
-- **Self-serve merchant registration (`register_merchant`, demo merchant):**
-  `409c846c440e3a2097727169a1d2044a6873105bed6bb6e15efb8ea7ebab600d` (ledger `6421647`) -
-  wallet-signed registration, `merchant_registered` event verified.
 - **Quick Borrow:** `e5e09d05c19779ac277214650c0322cc826916b1fee7bc3e95e6384b3fdde95f`
   (ledger `6366906`).
 - **Repay:** `0065156a3c3f080acf8509a4fbedc94c1098caeceec862dc403453055fb098c2`
@@ -172,13 +191,15 @@ Current adapter: `CBTMWD2MPOJFQB35OFT2C4EFVNT34OORV4PXGGWN2SVDMGAG2GHA4ILT`
 - **Atomic repay + withdraw:** `78326b7acc00a1428f3ce08ba93699a90009990d27f3988cb63be04ebfb8b823`
   (ledger `6369671`).
 
-The Quick Borrow, Repay, Withdraw, and atomic Repay + Withdraw proofs were recorded on testnet
-during the earlier adapter deployment and remain valid testnet transactions; the fresh Borrow &
-Pay transaction and demo merchant registration above were verified through the current adapter.
+The Quick Borrow, Repay, Withdraw, and atomic Repay + Withdraw proofs were recorded during the
+earlier adapter deployment and remain valid testnet transactions; the Albedo checkout and
+self-serve merchant registration above were completed through the current adapter.
 
 ## Backup shots if live testnet is slow
 
-- Borrow & Pay proof (current adapter):
+- Borrow & Pay proof (current adapter, 34 USDC, Albedo):
+  `c694832b15f9949a993d48c620f512cc311f36c01e394fcabcd0ccdce3a0878f` (ledger 6503977).
+- Earlier Borrow & Pay proof (current adapter, 0.50 USDC):
   `161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18` (ledger 6495366).
 - Direct USDC payment proof:
   `5e560e163824619b8ebc2f483bac593e5badb34afcea501c3221afea77251017` (ledger 6369331).
