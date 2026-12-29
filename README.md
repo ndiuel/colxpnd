@@ -23,6 +23,56 @@ wallet through Stellar Wallets Kit.
 > testnet with Blend test USDC. The goal is to eventually host COLXPND on **Stellar mainnet** with
 > real USDC and a production Blend v2 pool; nothing in this repository is deployed to mainnet yet.
 
+## Who it is for
+
+- **Stellar borrowers and shoppers** who hold Blend collateral and want USDC liquidity or to pay
+  at checkout without selling their collateral.
+- **Merchants** who want hosted checkout links, on-chain-verified payments, and HMAC-signed
+  webhooks without running their own lending stack.
+- **Developers** building on Stellar who want a typed REST API, `@colxpnd/sdk`, a reusable
+  checkout widget, and a self-serve developer console.
+
+## How to run
+
+**Fastest check:** open the live testnet deployment at
+[colxpnd-production.up.railway.app](https://colxpnd-production.up.railway.app). It is seeded and
+ready for **Albedo** (web wallet, no extension required) or any Stellar Wallets Kit wallet on
+Testnet.
+
+**Run locally from a fresh clone** (Node.js >= 22.12 and npm; Windows, Linux, or macOS):
+
+```bash
+npm install
+npm run demo
+```
+
+`npm run demo` is the one command that starts the local demo. It:
+
+1. creates a gitignored `.env.local` from `.env.example` if needed, filling random local
+   development values for `API_SECRET`, `WEBHOOK_SIGNING_SECRET`, and `DEMO_MERCHANT_API_KEY`
+   (no secret is committed);
+2. applies SQLite migrations and seeds the demo merchant and demo webhook receiver;
+3. builds the SDK and starts Next.js at http://localhost:3000.
+
+Environment variables for local runs (no real secrets are needed):
+
+- `STELLAR_NETWORK=testnet`, the Soroban/Horizon URLs, Blend TestnetV2 pool, USDC SAC, and the
+  deployed testnet adapter are pre-filled in `.env.example`.
+- `API_SECRET`, `WEBHOOK_SIGNING_SECRET`, and `DEMO_MERCHANT_API_KEY` are generated locally by
+  `npm run demo`; `DEMO_MERCHANT_WALLET` defaults to the demo merchant wallet and
+  `DEMO_MERCHANT_REGISTRATION_TX` records its verified on-chain registration.
+- `INTENT_SIGNER_SECRET` stays blank by default. The deployed adapter only accepts Borrow & Pay
+  intents signed by its configured attestor, and that secret is intentionally not committed.
+  A local clone can exercise the UI, wallet connection, Quick Borrow/Repay/Withdraw, direct USDC
+  checkout, SDK, and developer console; for the full attestor-signed Borrow & Pay flow use the
+  live deployment or deploy your own adapter and attestor key (see
+  [`contracts/README.md`](./contracts/README.md)).
+- Full list and purposes: [Environment variables](#environment-variables).
+
+Open http://localhost:3000, click **Connect wallet**, and choose **Albedo** or another supported
+Testnet wallet. Manual path if you prefer: `npm install`, copy `.env.example` to `.env.local`,
+then run `npm run db:migrate && npm run seed && npm run dev`.
+
 ## Live testnet deployment (Railway)
 
 - **App:** https://colxpnd-production.up.railway.app
@@ -172,45 +222,14 @@ contracts/README.md          Contract interface and deployment instructions
 
 ---
 
-## Local setup
+## Environment variables
 
-Requirements: **Node.js >= 22.12**, npm, and (optional, for contract work) Rust + Stellar CLI via
-WSL/Linux.
-
-```bash
-npm install
-cp .env.example .env.local
-```
-
-Fill `.env.local`:
-
-- `COLXPND_ADAPTER_ADDRESS` — defaults to the deployed testnet adapter above.
-- `INTENT_SIGNER_SECRET` — Stellar secret key of the attestor (`colxpnd-attestor`). It only signs
-  order intent metadata and can never move user funds.
-- `INTENT_SIGNER_PUBLIC_KEY` — optional (derived from the secret when omitted).
-- `DEMO_MERCHANT_WALLET` — `GBG6KJAUXNKOQDTWYNUWOC7RQI24GBE2L2OQVTUGQVS66GQUVQHWND6S`.
-- `DEMO_MERCHANT_API_KEY` — a merchant key you choose; `npm run seed` stores only its HMAC hash.
-- `API_SECRET`, `WEBHOOK_SIGNING_SECRET` — random strings of at least 32 characters.
-
-Generate strong secrets:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-Then initialize the database and start the app:
-
-```bash
-npm run db:migrate
-npm run seed
-npm run dev
-```
-
-Open http://localhost:3000. In local development the demo webhook receiver is
+`npm run demo` writes local development values into `.env.local` (gitignored). For production,
+set real values through environment variables; `NODE_ENV=production` fails closed when
+`API_SECRET` or `WEBHOOK_SIGNING_SECRET` is missing, shorter than 32 characters, or a development
+placeholder. In local development the demo webhook receiver is
 `http://localhost:3000/api/demo/webhook?merchant=mer_demo`; production requires public HTTPS
 webhook URLs.
-
-### Environment variables
 
 | Variable | Purpose | Notes |
 |---|---|---|
@@ -223,6 +242,7 @@ webhook URLs.
 | `STELLAR_HORIZON_URL` | Horizon endpoint | Defaults to testnet Horizon |
 | `BLEND_POOL_ADDRESS` | Blend pool | Defaults to TestnetV2 pool |
 | `USDC_CONTRACT_ADDRESS` | USDC SAC | Defaults to Blend test USDC SAC |
+| `USDC_ISSUER` | USDC classic issuer | Defaults to Blend test USDC issuer |
 | `COLXPND_ADAPTER_ADDRESS` | Adapter contract | Defaults to deployed testnet adapter |
 | `INTENT_SIGNER_SECRET` | Attestor secret key | Required for Borrow & Pay prepare |
 | `INTENT_SIGNER_PUBLIC_KEY` | Attestor public key | Optional override |
@@ -243,13 +263,14 @@ can run without runtime secrets.
 
 | Command | Description |
 |---|---|
+| `npm run demo` | One-command local demo: create local env defaults, migrate, seed, build SDK, start Next.js |
 | `npm run dev` | Build the SDK and start Next.js in development |
 | `npm run build` | Build the SDK and production Next.js bundle |
 | `npm run start` | Apply migrations, then start the production server |
 | `npm run db:migrate` | Apply SQLite migrations (`drizzle/`) |
 | `npm run seed` | Create/refresh the demo merchant and its signed demo webhook endpoint |
 | `npm run test` | Vitest backend security and unit tests (`tests/`) |
-| `npm run test:contracts` | Run `cargo test` for the adapter via WSL (see `scripts/test-contracts.sh`) |
+| `npm run test:contracts` | Run `cargo test` for the adapter via bash/Rust (see `scripts/test-contracts.sh`; on Windows run inside WSL) |
 | `npm run backup` | WAL-safe SQLite online backup to `backups/` (or `scripts/backup.mjs <dest>`) |
 | `node scripts/restore.mjs <backup> [dest]` | Restore a backup safely |
 
@@ -531,8 +552,8 @@ secret. Rotating the attestor requires `set_attestor` on the adapter (admin) and
 npx tsc --noEmit          # type-check
 npm run build             # SDK + Next.js production build
 npm run test              # 60 backend security/unit tests
-npm run test:contracts    # 16 Soroban unit tests
-npm run dev               # exercise UI and API locally
+npm run test:contracts    # 16 Soroban unit tests (bash + Rust; on Windows run inside WSL)
+npm run demo              # one-command local demo setup + dev server
 ```
 
 Verified in this workspace:

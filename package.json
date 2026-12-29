@@ -5,6 +5,7 @@
   "license": "MIT",
   "description": "COLXPND — Hold More. Do More. Borrow USDC against Blend collateral and pay merchants atomically on Stellar.",
   "scripts": {
+    "demo": "node scripts/setup-demo.mjs && npm run dev",
     "dev": "npm run build:sdk && next dev",
     "build:sdk": "npm --prefix sdk run build",
     "build": "npm run build:sdk && next build",
@@ -14,7 +15,7 @@
     "db:studio": "drizzle-kit studio",
     "seed": "tsx scripts/seed.ts",
     "test": "vitest run",
-    "test:contracts": "wsl -d Ubuntu-22.04 -- bash /mnt/c/Users/USER/projects/stellar/scripts/test-contracts.sh",
+    "test:contracts": "bash scripts/test-contracts.sh",
     "backup": "node scripts/backup.mjs"
   },
   "dependencies": {

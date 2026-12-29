@@ -31,6 +31,3 @@ contracts/**/*.wasm
 coverage/
 tsconfig.tsbuildinfo
 
-# demo render artifacts (large binaries; SRT + README are tracked)
-demo/*.mp4
-demo/*.jpg

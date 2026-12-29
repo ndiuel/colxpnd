@@ -30,7 +30,7 @@ COLXPND on Stellar mainnet with real USDC and a production Blend v2 pool.
   real funds or production merchant secret are involved.
 - No API keys, webhook secrets, secret keys, seed phrases, or `.env` values appear on screen:
   one-time key and signing-secret values are masked.
-- The MP4 and poster are build artifacts and are ignored by Git. The SRT and this README are tracked.
+- The MP4, SRT, and poster are included in the repository so judges can download and watch the demo directly.
 - Links: [live app](https://colxpnd-production.up.railway.app) -
   [source](https://github.com/ndiuel/colxpnd) -
   [developer docs](https://colxpnd-production.up.railway.app/developers) -
