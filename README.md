@@ -119,7 +119,16 @@ pause or revoke any merchant. The demo merchant wallet self-registered via
 The previous adapter deployment (`CBUAIQIF...`) had no upgrade entry point and was replaced by
 this deployment.
 
-### Verified on-chain proofs (hardened adapter)
+### Verified on-chain proofs
+
+Current adapter deployment (`CBTMWD2MPOJFQB35OFT2C4EFVNT34OORV4PXGGWN2SVDMGAG2GHA4ILT`):
+
+| Flow | Transaction | Ledger | Result |
+|---|---|---|---|
+| Self-serve merchant registration (`register_merchant`, demo merchant wallet) | [`409c846c440e3a2097727169a1d2044a6873105bed6bb6e15efb8ea7ebab600d`](https://stellar.expert/explorer/testnet/tx/409c846c440e3a2097727169a1d2044a6873105bed6bb6e15efb8ea7ebab600d) | 6421647 | Wallet-signed `register_merchant`; `merchant_registered` event verified; demo merchant activated |
+| Borrow & Pay via `@colxpnd/sdk` + hosted checkout link (0.50 USDC against existing XLM collateral) | [`161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18`](https://stellar.expert/explorer/testnet/tx/161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18) | 6495366 | SDK-prepared, wallet-signed, SDK-submitted; adapter `borrow_pay` event + exact USDC transfer to merchant verified; payment `paid`; signed `payment.paid` webhook delivered HTTP 200 |
+
+Earlier hardened adapter deployment (`CBUAIQIF...`, replaced by the current deployment):
 
 | Flow | Transaction | Ledger | Result |
 |---|---|---|---|

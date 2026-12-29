@@ -1,115 +1,143 @@
 1
-00:00:03,800 --> 00:00:06,961
+00:00:03,900 --> 00:00:07,061
 On Stellar, your collateral can do more than sit there.
 
 2
-00:00:07,001 --> 00:00:15,330
+00:00:07,101 --> 00:00:15,430
 This is COLXPND: borrow USDC against your Blend collateral, and pay a merchant atomically, in a single transaction, from your own wallet.
 
 3
-00:00:15,370 --> 00:00:17,352
+00:00:15,470 --> 00:00:17,452
 It's live on Stellar testnet today.
 
 4
-00:00:18,156 --> 00:00:20,668
+00:00:18,256 --> 00:00:20,768
 COLXPND is fully non-custodial.
 
 5
-00:00:20,708 --> 00:00:23,228
+00:00:20,808 --> 00:00:23,328
 It never sees your seed phrase or private key.
 
 6
-00:00:23,268 --> 00:00:29,674
+00:00:23,368 --> 00:00:29,774
 Every action is prepared as an unsigned Soroban transaction, and signed in your own wallet through Stellar Wallets Kit.
 
 7
-00:00:29,714 --> 00:00:38,000
-For a new testnet wallet, onboarding takes two clicks: Friendbot funds testnet XLM, and a one-time trustline enables test USDC.
+00:00:29,814 --> 00:00:36,324
+For a new testnet wallet, Friendbot funds testnet XLM, and a one-time trustline enables test USDC.
 
 8
-00:00:38,800 --> 00:00:42,072
-Here's the core flow, in the Northstar Supply demo store.
+00:00:37,124 --> 00:00:40,249
+Here's the core flow in the Northstar Supply demo store.
 
 9
-00:00:42,112 --> 00:00:46,053
-I'll add the Meridian Tumbler to my cart, and check out with Pay with COLXPND.
+00:00:40,289 --> 00:00:43,458
+Add the Meridian Tumbler and check out with Pay with COLXPND.
 
 10
-00:00:46,093 --> 00:00:50,514
-COLXPND creates a payment intent, then prepares one atomic transaction.
+00:00:43,498 --> 00:00:52,233
+The store calls the live API with the official SDK, and the checkout traces each call: create, prepare, submit, verify.
 
 11
-00:00:50,554 --> 00:00:59,460
-The adapter verifies an attestor-signed order, records the order reference, supplies any extra XLM collateral, and calls the live Blend v2 pool.
+00:00:52,273 --> 00:00:57,208
+The adapter verifies an attestor-signed order and calls the live Blend v2 pool.
 
 12
-00:00:59,500 --> 00:01:03,529
-Borrowed USDC goes directly to the merchant in that same transaction.
+00:00:57,248 --> 00:01:00,762
+Borrowed USDC goes straight to the merchant, atomically.
 
 13
-00:01:03,569 --> 00:01:05,868
-No USDC ever touches my wallet.
+00:01:00,802 --> 00:01:02,800
+No USDC touches my wallet.
 
 14
-00:01:06,668 --> 00:01:15,810
-The order is marked paid only after COLXPND verifies the adapter's borrow and pay event, and the exact USDC transfer to the merchant, on chain.
+00:01:03,600 --> 00:01:12,705
+An order is marked paid only after COLXPND verifies the adapter's borrow and pay event, and the exact USDC transfer to the merchant, on chain.
 
 15
-00:01:15,850 --> 00:01:24,632
-Here is a real testnet transaction: one ledger, one atomic borrow and payment, with the merchant receiving test USDC, and the signed webhook delivered.
+00:01:12,745 --> 00:01:23,180
+Here is a real testnet transaction through the current adapter: one ledger, one atomic borrow and payment, and the signed payment.paid webhook delivered with HTTP 200.
 
 16
-00:01:25,440 --> 00:01:27,756
+00:01:23,980 --> 00:01:26,296
 The lifecycle doesn't stop at checkout.
 
 17
-00:01:27,796 --> 00:01:32,755
-Quick Borrow supplies eligible collateral and borrows USDC in a single transaction.
+00:01:26,336 --> 00:01:30,339
+Quick Borrow supplies collateral and borrows USDC in one transaction.
 
 18
-00:01:32,795 --> 00:01:38,380
-On the Repay page, you can repay your debt, withdraw collateral, or do both atomically.
+00:01:30,379 --> 00:01:40,278
+On Repay, COLXPND separates principal from accrued interest, previews withdrawable collateral after repayment, and can repay, withdraw, or do both atomically.
 
 19
-00:01:38,420 --> 00:01:44,507
-Every one of these flows has been verified end to end on Stellar testnet with real, wallet-signed transactions.
+00:01:40,318 --> 00:01:44,496
+Every flow is verified end to end with real wallet-signed transactions.
 
 20
-00:01:45,316 --> 00:01:46,982
+00:01:45,296 --> 00:01:46,962
 This is the merchant side.
 
 21
-00:01:47,022 --> 00:01:52,766
-The dashboard shows payments, orders, settlement totals, and live on-chain verification.
+00:01:47,002 --> 00:01:54,081
+The dashboard shows payments, orders, settlement totals, hosted pay links, and live on-chain verification.
 
 22
-00:01:52,806 --> 00:02:01,626
-When a payment is confirmed, COLXPND sends a signed payment.paid webhook, using HMAC-SHA256, with a timestamp.
+00:01:54,121 --> 00:01:58,493
+Every payment intent also gets a hosted checkout page with no integration code.
 
 23
-00:02:01,666 --> 00:02:08,208
-The demo receiver verifies the signature, and failed deliveries can be retried from the dashboard, or the API.
+00:01:58,533 --> 00:02:08,188
+When a payment is confirmed, COLXPND sends a signed payment.paid webhook using HMAC-SHA256, and failed deliveries can be retried.
 
 24
-00:02:09,008 --> 00:02:24,461
-For developers, everything is exposed as a typed REST API and the official COLXPND SDK: create payment intents with idempotency keys, prepare unsigned transactions, submit and verify them, read live Blend positions, and manage webhooks.
+00:02:08,988 --> 00:02:11,144
+Merchants can onboard themselves.
 
 25
-00:02:24,501 --> 00:02:29,975
-The backend adds SSRF-safe webhook delivery, rate limiting, and production secret checks.
+00:02:11,184 --> 00:02:20,016
+The developer console signs you in with your own wallet: one single-use challenge, signed with SEP-53, and an HttpOnly session cookie.
 
 26
-00:02:30,015 --> 00:02:34,840
-COLXPND is testnet only, with test USDC, and manual webhook retry.
+00:02:20,056 --> 00:02:21,896
+No admin approval required.
 
 27
-00:02:34,880 --> 00:02:35,759
-Hold more.
+00:02:22,696 --> 00:02:30,600
+From there, create a merchant account bound to your settlement wallet and receive a one-time API key stored only as an HMAC hash.
 
 28
-00:02:35,799 --> 00:02:36,666
-Do more.
+00:02:30,640 --> 00:02:38,295
+Your wallet authorizes register_merchant on chain, and COLXPND verifies the merchant_registered event before activating payments.
 
 29
-00:02:36,706 --> 00:02:40,444
-Try it live at COLXPND production dot up dot railway dot app.
+00:02:38,335 --> 00:02:43,589
+The console also manages key rotation, a checkout playground, and signed webhook tests.
+
+30
+00:02:44,396 --> 00:02:55,670
+For developers, everything is exposed as a typed REST API and the official COLXPND SDK, now installed from the sdk-v1.0.0 GitHub release.
+
+31
+00:02:55,710 --> 00:03:01,502
+Create payment intents, prepare transactions, repay and withdraw quotes, and manage webhooks.
+
+32
+00:03:01,542 --> 00:03:08,128
+The backend adds SEP-53 sessions, same-origin checks, SSRF-safe webhooks, and rate limits.
+
+33
+00:03:08,928 --> 00:03:12,665
+COLXPND is testnet only today, built for mainnet next.
+
+34
+00:03:12,705 --> 00:03:13,534
+Hold more.
+
+35
+00:03:13,574 --> 00:03:14,441
+Do more.
+
+36
+00:03:14,481 --> 00:03:18,236
+Try it live at colxpnd-production.up.railway.app.

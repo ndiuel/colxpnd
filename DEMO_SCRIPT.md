@@ -1,146 +1,189 @@
-# COLXPND — Demo Video Script
+# COLXPND - Demo Video Script
 
-**Target length:** 2:45–3:15  
-**Format:** screen recording with voiceover, 1080p, browser at 100% zoom  
-**Live app:** https://colxpnd-production.up.railway.app
+- **Rendered length:** 3:19 (198.7 s)
+- **Format:** screen recording with voiceover and designed proof cards, 1080p30, browser at 100% zoom
+- **Live app:** https://colxpnd-production.up.railway.app
 
-> **Rendered cut:** `demo/COLXPND-demo.mp4` — 2:46, 1080p30, natural US English male narration,
+> **Rendered cut:** `demo/COLXPND-demo.mp4` - 3:19, 1080p30, natural US English male narration,
 > with captions in `demo/COLXPND-demo.srt` and a poster in `demo/COLXPND-demo-poster.jpg`.
-> The chapters below match the rendered video.
+> The chapters below match the rendered video and use the current deployed app, current
+> self-registering adapter, and a fresh testnet Borrow & Pay proof.
 
 > Do not show `.env.local`, API keys, secret keys, or seed phrases on screen. The app never asks
-> for a seed phrase; use a fresh testnet wallet for the recording.
-
-## Before recording (5-minute checklist)
-
-1. Open the live app in a clean browser window with a Stellar testnet wallet extension
-   (e.g. Freighter) installed and set to **Testnet**.
-2. Use a fresh testnet wallet so the onboarding steps (Friendbot + USDC trustline) appear on camera.
-   If the wallet is already funded, keep a second fresh wallet for the onboarding shot or mention
-   that setup is a one-time step.
-3. Open these tabs in advance:
-   - App: https://colxpnd-production.up.railway.app
-   - Demo store: https://colxpnd-production.up.railway.app/store
-   - Merchant dashboard: https://colxpnd-production.up.railway.app/merchant
-   - Developer docs: https://colxpnd-production.up.railway.app/developers
-   - Stellar Expert testnet: https://stellar.expert/explorer/testnet
-4. Empty the store cart and close any open modals.
-5. Do one dry run of Borrow & Pay on testnet before recording so you know the wallet approval
-   prompts and timing.
-6. If testnet RPC is slow during recording, cut to the pre-recorded transaction hash on Stellar
-   Expert (hashes are in `README.md` → "Verified on-chain proofs").
+> for a seed phrase. The rendered cut shows wallet modals without approving a transaction; wallet
+> approval is intentionally manual and non-custodial.
 
 ## Timeline and voiceover
 
-### 0:00–0:18 — Hook and problem
+### 0:00-0:04 - Opening card
 
-**Screen:** App landing page. Slowly scroll the hero and the "How it works" cards.
+**Screen:** Designed intro card: "Hold more. Do more." with live-on-testnet, non-custodial,
+Blend v2 + USDC, self-serve onboarding, and `@colxpnd/sdk` pills.
 
-**Voiceover:**
-> "This is COLXPND — Hold More. Do More. On Stellar, your collateral can do more than sit there.
-> COLXPND lets you borrow USDC against your Blend collateral and pay a merchant atomically — in one
-> transaction, from your own wallet. It's live on Stellar testnet today."
+**Voiceover:** Music only.
 
-### 0:18–0:45 — Non-custodial onboarding
+### 0:04-0:18 - The product
 
-**Screen:** Click **Connect wallet** → pick the wallet → approve. On the dashboard, click
-**Fund with Friendbot**, then **Enable USDC** and approve the trustline in the wallet.
+**Screen:** Live landing page tour: hero, "Spend without selling.", the three product cards, the
+"Existing liquidation. Existing oracle. Existing USDC." panel, and "Three steps. One signature."
 
 **Voiceover:**
-> "COLXPND is fully non-custodial. The app never sees my seed phrase or private key — every
-> transaction is prepared as unsigned Soroban XDR and signed in my own wallet through Stellar
-> Wallets Kit. For a new testnet wallet, onboarding is two clicks: Friendbot gives me free testnet
-> XLM for fees and collateral, and a one-time USDC trustline lets me receive borrowed USDC."
+> "On Stellar, your collateral can do more than sit there. This is COLXPND: borrow USDC against
+> your Blend collateral, and pay a merchant atomically, in a single transaction, from your own
+> wallet. It's live on Stellar testnet today."
 
-### 0:45–1:35 — Borrow & Pay: the hero flow
+### 0:18-0:37 - Non-custodial onboarding
 
-**Screen:** Open **Store**. Open a product (e.g. Meridian Tumbler). Click **Add to cart** → open
-cart → **Checkout** → choose **Pay with COLXPND**. Show the auto-suggested XLM collateral and the
-health-factor summary. Click pay/confirm → approve in wallet → wait for "Order paid on-chain".
-Click **View order receipt**, then click the transaction link to Stellar Expert.
+**Screen:** Borrow page. Hover **Connect wallet**, open the Stellar Wallets Kit wallet sheet, and
+show the supported wallet list. No wallet is connected and no transaction is signed in the
+recording.
 
 **Voiceover:**
-> "Here's the core idea: Borrow & Pay. I'm buying a product from the Northstar Supply Co. demo
-> store. COLXPND creates a payment intent and prepares one atomic transaction. The adapter verifies
-> an attestor-signed order intent, marks that order as settled, supplies any extra XLM collateral,
-> and calls the live Blend v2 pool — borrowing USDC and sending it directly from the pool to the
-> merchant in the same transaction. No USDC ever touches my wallet. The order is marked paid only
-> after COLXPND verifies both the adapter's `borrow_pay` event and the exact USDC transfer to the
-> merchant on-chain. Here it is on Stellar Expert: one transaction, ledger confirmed."
+> "COLXPND is fully non-custodial. It never sees your seed phrase or private key. Every action is
+> prepared as an unsigned Soroban transaction, and signed in your own wallet through Stellar
+> Wallets Kit. For a new testnet wallet, Friendbot funds testnet XLM, and a one-time trustline
+> enables test USDC."
 
-**On-screen caption:** `borrow + pay = 1 atomic Soroban transaction`
+### 0:37-1:03 - Borrow & Pay checkout and live API trace
 
-### 1:35–1:50 — Wallet USDC checkout
-
-**Screen:** Return to the store, add another item, choose **Pay in USDC** (or in the recording say
-"the checkout also supports paying with existing USDC") and show the prepared summary. You can
-prepare the transaction briefly without signing, or mention it over the store screen.
+**Screen:** Northstar Supply Co. demo store. Open the Meridian Tumbler, add it to the cart, go to
+cart and checkout, choose **Pay with COLXPND**, and continue to the payment widget. Show the
+hosted pay link and scroll to **Powered by the COLXPND API**, where the live API usage panel shows
+the SDK calls as they happen.
 
 **Voiceover:**
-> "Already holding USDC? The same checkout can pay the merchant directly with a single USDC
-> transfer — no borrowing involved. Both methods use the same intent, verification, and webhook
-> pipeline."
+> "Here's the core flow in the Northstar Supply demo store. Add the Meridian Tumbler and check out
+> with Pay with COLXPND. The store calls the live API with the official SDK, and the checkout
+> traces each call: create, prepare, submit, verify. The adapter verifies an attestor-signed order
+> and calls the live Blend v2 pool. Borrowed USDC goes straight to the merchant, atomically. No
+> USDC touches my wallet."
 
-### 1:50–2:15 — Merchant dashboard and signed webhooks
+**On-screen note:** The recorded widget is the real prepared flow up to wallet connection; the
+on-chain transaction shown next was completed with a real testnet wallet signature.
 
-**Screen:** Open the **Merchant** dashboard. Point to the paid payment and tx hash, the order, and
-the **Signed event delivery** section showing the `payment.paid` delivery with HTTP 200. Click
-retry on a delivery if available; show the updated attempts count.
+### 1:03-1:24 - One atomic transaction (fresh proof)
 
-**Voiceover:**
-> "This is the merchant side. The dashboard shows payments, orders, and on-chain settlement. When
-> a payment is verified, COLXPND sends a signed `payment.paid` webhook — HMAC-SHA256 with a
-> timestamp. The demo receiver verifies the signature and rejects stale deliveries. If a webhook
-> fails, the merchant can retry it from the dashboard or API."
-
-### 2:15–2:35 — Full borrowing lifecycle
-
-**Screen:** Open **Borrow** and show the Quick Borrow form with a live quote and health factor.
-Then open **Repay** and show the repay form with the optional "withdraw collateral" section (repay,
-withdraw, or both atomically).
+**Screen:** Designed proof card for the current adapter:
+- Transaction: `161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18`
+- Ledger: `6495366`
+- Borrowed: `0.50 USDC`; merchant received: `+0.50 USDC`; status: `PAID`
+- Verification checklist animates in: adapter `borrow_pay` event, exact USDC transfer to merchant,
+  order marked paid on-chain, signed `payment.paid` webhook delivered HTTP 200.
+- Right side illustrates one atomic transaction: collateral in Blend -> live Blend v2 pool ->
+  merchant paid directly.
 
 **Voiceover:**
-> "The lifecycle doesn't stop at borrowing. Quick Borrow lets me supply collateral and borrow USDC
-> in one transaction. On the Repay page I can repay USDC, withdraw collateral, or do both
-> atomically — all signed from my wallet. Every flow has been verified end to end on testnet."
+> "An order is marked paid only after COLXPND verifies the adapter's borrow and pay event, and the
+> exact USDC transfer to the merchant, on chain. Here is a real testnet transaction through the
+> current adapter: one ledger, one atomic borrow and payment, and the signed `payment.paid` webhook
+> delivered with HTTP 200."
 
-### 2:35–2:55 — Developer surface and architecture
+### 1:24-1:45 - Full borrowing lifecycle
 
-**Screen:** Open **Developers**. Show the REST endpoints, the `@colxpnd/sdk` snippet, and the
-security section. Optional quick cut to the adapter code or architecture doc.
-
-**Voiceover:**
-> "For developers, everything is exposed as a typed REST API and the `@colxpnd/sdk`: create
-> payment intents with idempotency keys, prepare unsigned transactions, submit and verify signed
-> transactions, read live Blend positions, and manage webhooks. Behind it is a thin Soroban adapter
-> over the existing Blend v2 pool, with attester signatures bound to the adapter and network,
-> single-operation transaction checks, SSRF-safe webhooks, rate limiting, and production secret
-> checks."
-
-### 2:55–3:15 — Close
-
-**Screen:** Back to the landing page or a simple end card with the live URL and repo/docs links.
+**Screen:** Designed lifecycle proof card with four verified testnet transactions: Quick Borrow,
+Repay, Withdraw collateral, and atomic Repay + Withdraw. Each card shows the action, amount, hash,
+and ledger.
 
 **Voiceover:**
-> "COLXPND runs on Stellar testnet right now — test USDC, one replica, and manual webhook retry are
-> honest current limits — with the goal of hosting on mainnet next. The core promise is live:
-> hold more, do more — borrow against collateral and pay in one atomic, non-custodial transaction.
-> Try it at colxpnd-production.up.railway.app. Thank you."
+> "The lifecycle doesn't stop at checkout. Quick Borrow supplies collateral and borrows USDC in one
+> transaction. On Repay, COLXPND separates principal from accrued interest, previews withdrawable
+> collateral after repayment, and can repay, withdraw, or do both atomically. Every flow is
+> verified end to end with real wallet-signed transactions."
 
-**End card:** `COLXPND — Hold More. Do More.`  
-`Live: https://colxpnd-production.up.railway.app`  
-`Docs: /developers · SDK: @colxpnd/sdk · Testnet today · Mainnet next`
+### 1:45-2:09 - Merchant dashboard, hosted checkout and signed webhooks
+
+**Screen:** Merchant dashboard: settlement totals and payments table with hosted pay links and
+on-chain verification. Open a hosted `/pay/...` checkout page ("Pay Northstar Supply Co."), then
+return to the dashboard and scroll to signed event delivery (`payment.paid`, HTTP 200, retry).
+
+**Voiceover:**
+> "This is the merchant side. The dashboard shows payments, orders, settlement totals, hosted pay
+> links, and live on-chain verification. Every payment intent also gets a hosted checkout page
+> with no integration code. When a payment is confirmed, COLXPND sends a signed `payment.paid`
+> webhook using HMAC-SHA256, and failed deliveries can be retried."
+
+### 2:09-2:22 - Self-serve merchant onboarding: wallet sign-in
+
+**Screen:** Developer console at `/developer` as a guest: "Merchant developer console", "Sign in
+with your wallet" card, and the three onboarding steps. Open the wallet sheet to show the wallet
+choices.
+
+**Voiceover:**
+> "Merchants can onboard themselves. The developer console signs you in with your own wallet: one
+> single-use challenge, signed with SEP-53, and an HttpOnly session cookie. No admin approval
+> required."
+
+### 2:22-2:44 - Developer console: merchant, keys, playground and webhooks
+
+**Screen:** Authenticated developer console for the demo merchant:
+- "Build on COLXPND", on-chain registered merchant card and settlement wallet
+- "Merchant key lifecycle" with key prefix, status, rotate/revoke controls, and audit section
+- "Create a test payment" playground and recent payment intents with hosted checkout links
+- "Endpoints, test events & deliveries" with signed webhook endpoints and delivered `payment.paid`
+  events (HTTP 200, retry action)
+
+No key is created, rotated, or revoked during the recording, and no secret is revealed.
+
+**Voiceover:**
+> "From there, create a merchant account bound to your settlement wallet and receive a one-time API
+> key stored only as an HMAC hash. Your wallet authorizes `register_merchant` on chain, and COLXPND
+> verifies the `merchant_registered` event before activating payments. The console also manages key
+> rotation, a checkout playground, and signed webhook tests."
+
+### 2:44-3:09 - Developer API and SDK
+
+**Screen:** Developer docs at `/developers`: "Borrowing and checkout as an API.", transaction flow
+diagram, quickstart, `@colxpnd/sdk` section with the `sdk-v1.0.0` GitHub release install, endpoints
+table, signed replay-protected webhook verification, live contract addresses and network config,
+and the "An API key can never move a user's funds." security panel.
+
+**Voiceover:**
+> "For developers, everything is exposed as a typed REST API and the official COLXPND SDK, now
+> installed from the `sdk-v1.0.0` GitHub release. Create payment intents, prepare transactions,
+> repay and withdraw quotes, and manage webhooks. The backend adds SEP-53 sessions, same-origin
+> checks, SSRF-safe webhooks, and rate limits."
+
+### 3:09-3:19 - Close
+
+**Screen:** Designed end card: "Hold more. Do more.", live URL, live-on-testnet line, links to
+GitHub source, `/developers` docs, `/developer` console, and the `sdk-v1.0.0` release.
+
+**Voiceover:**
+> "COLXPND is testnet only today, built for mainnet next. Hold more. Do more. Try it live at
+> colxpnd-production.up.railway.app."
+
+## Verified proof transactions used in the rendered cut
+
+Current adapter: `CBTMWD2MPOJFQB35OFT2C4EFVNT34OORV4PXGGWN2SVDMGAG2GHA4ILT`
+
+- **Borrow & Pay (fresh, current adapter):**
+  `161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18` (ledger `6495366`) -
+  0.50 test USDC, payment `pi_90cbf467eee269d8465ddbdb` marked `paid`, signed `payment.paid`
+  webhook delivered HTTP 200.
+- **Self-serve merchant registration (`register_merchant`, demo merchant):**
+  `409c846c440e3a2097727169a1d2044a6873105bed6bb6e15efb8ea7ebab600d` (ledger `6421647`) -
+  wallet-signed registration, `merchant_registered` event verified.
+- **Quick Borrow:** `e5e09d05c19779ac277214650c0322cc826916b1fee7bc3e95e6384b3fdde95f`
+  (ledger `6366906`).
+- **Repay:** `0065156a3c3f080acf8509a4fbedc94c1098caeceec862dc403453055fb098c2`
+  (ledger `6369668`).
+- **Withdraw collateral:** `55c1adc954f79cc229b90929c0a3d0045082bf8625e38e11f388440978c58f56`
+  (ledger `6369670`).
+- **Atomic repay + withdraw:** `78326b7acc00a1428f3ce08ba93699a90009990d27f3988cb63be04ebfb8b823`
+  (ledger `6369671`).
+
+The Quick Borrow, Repay, Withdraw, and atomic Repay + Withdraw proofs were recorded on testnet
+during the earlier adapter deployment and remain valid testnet transactions; the fresh Borrow &
+Pay transaction and demo merchant registration above were verified through the current adapter.
 
 ## Backup shots if live testnet is slow
 
-- Borrow & Pay proof: Stellar Expert tx
-  `ef9ff1399d81fdb4e1b9c12cd0825e29a96f3adecee37c74f7e1289f0e9037d2` (ledger 6369329).
-- Direct USDC payment proof: tx
+- Borrow & Pay proof (current adapter):
+  `161c1a54ee70356d9073ea57efe13a4372b840d02aed24be18b8cf7fa91c7a18` (ledger 6495366).
+- Direct USDC payment proof:
   `5e560e163824619b8ebc2f483bac593e5badb34afcea501c3221afea77251017` (ledger 6369331).
-- Repay proof: tx `0065156a3c3f080acf8509a4fbedc94c1098caeceec862dc403453055fb098c2` (ledger 6369668).
-- Withdraw proof: tx `55c1adc954f79cc229b90929c0a3d0045082bf8625e38e11f388440978c58f56` (ledger 6369670).
-- Atomic repay + withdraw proof: tx
-  `78326b7acc00a1428f3ce08ba93699a90009990d27f3988cb63be04ebfb8b823` (ledger 6369671).
+- Earlier Borrow & Pay proof:
+  `ef9ff1399d81fdb4e1b9c12cd0825e29a96f3adecee37c74f7e1289f0e9037d2` (ledger 6369329).
 
 ## Short submission description (copy/paste starter)
 
@@ -148,6 +191,8 @@ security section. Optional quick cut to the adapter code or architecture doc.
 > atomically in one transaction. A thin Soroban adapter composes the live Blend TestnetV2 pool with
 > the USDC Stellar Asset Contract, sending borrowed USDC directly to the merchant only after an
 > attestor-signed order intent is verified. The product includes a consumer app (Quick Borrow,
-> Borrow & Pay, repay/withdraw), a demo storefront, a merchant dashboard with HMAC-signed webhooks,
-> and a typed REST API + `@colxpnd/sdk`. Non-custodial by design: the backend prepares unsigned
-> transactions and the user signs with their own wallet. Live on Stellar testnet.
+> Borrow & Pay, repay/withdraw), a demo storefront with hosted checkout links, a merchant dashboard
+> with HMAC-signed webhooks, a self-serve developer console with wallet sign-in and on-chain
+> merchant registration, and a typed REST API + `@colxpnd/sdk` published via GitHub release.
+> Non-custodial by design: the backend prepares unsigned transactions and the user signs with their
+> own wallet. Live on Stellar testnet; mainnet next after audit.
