@@ -31,6 +31,8 @@ COLXPND on Stellar mainnet with real USDC and a production Blend v2 pool.
 - No API keys, webhook secrets, secret keys, seed phrases, or `.env` values appear on screen:
   one-time key and signing-secret values are masked.
 - The MP4, SRT, and poster are included in the repository so judges can download and watch the demo directly.
+- Submission logos exported from `src/app/icon.svg`: [`colxpnd-logo.png`](./colxpnd-logo.png)
+  (1024x1024, 32.5 KB) and [`colxpnd-logo-512.png`](./colxpnd-logo-512.png) (512x512).
 - Links: [live app](https://colxpnd-production.up.railway.app) -
   [source](https://github.com/ndiuel/colxpnd) -
   [developer docs](https://colxpnd-production.up.railway.app/developers) -
